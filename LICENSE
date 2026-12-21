@@ -1,21 +1,260 @@
-MIT License
+14M28 LICENCE
 
-Copyright (c) 2026 14m28eco
+Version 1.1 — Source-Available Contribution License
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Effective Date: 21 December 2026
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+License Name: 14M28 Licence (Source-Available Contribution License)
+Owner / Licensor: 14M28 ECO (Project Team / Organization)
+Official Repository: https://github.com/14m28eco/StudioPlan
+Official Live Application: https://14m28eco.github.io/StudioPlan/
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Copyright © 2026 14M28 ECO. All rights reserved except as expressly granted under this Licence.
+
+---
+
+1. DEFINITIONS
+
+For the purposes of this Licence:
+
+1.1. "Software" means the source code, object code, application interface, layouts, designs, graphics, documentation, project files, and other materials contained in or officially distributed through the designated repository.
+
+1.2. "Licensor" means 14M28 ECO, acting through its authorized project maintainers and representatives, subject to the ownership and authorization rights applicable to the relevant materials.
+
+1.3. "You" or "User" means any individual, developer, team, organization, or other entity accessing, viewing, using, or contributing to the Software.
+
+1.4. "Contribution" means any original code, bug fix, feature, design asset, documentation, or other material voluntarily submitted to the official project for potential inclusion, including through GitHub Pull Requests or other officially designated contribution channels.
+
+1.5. "Accepted Contribution" means a Contribution expressly accepted, merged, or otherwise approved for integration into the official project by an authorized project maintainer.
+
+1.6. "Third-Party Components" means any external software, libraries, frameworks, fonts, icons, APIs, services, or other materials incorporated into, referenced by, or loaded by the Software that are owned or controlled by third parties.
+
+1.7. "Official Project" means the Software and its officially maintained versions distributed through the repository and official deployment channels identified by the Licensor.
+
+---
+
+2. PERMITTED USES — GRANT OF LIMITED LICENCE
+
+Subject to strict compliance with this Licence, the Licensor grants You a limited, non-exclusive, non-transferable, revocable licence, worldwide, for the duration of this Licence, to:
+
+a) Use the Official Live Application: Access and use the official live application for personal, educational, demonstration, or internal work-planning purposes.
+
+b) Share Official Links: Share the official application URL and official repository URL through websites, messaging applications, social media, educational platforms, and other communication channels, provided that the links and project identity are not misrepresented.
+
+c) Inspect and Study the Source Code: View, read, and study the Software available in the official public repository for learning, technical evaluation, security review, auditing, or preparation of Contributions.
+
+d) Temporary GitHub Forking for Contributions: Use GitHub's native fork functionality where necessary to prepare and submit a Contribution through a Pull Request to the official repository. Such permission does not independently authorize redistribution, re-hosting, commercial exploitation, or maintenance of a competing version outside the permissions granted by this Licence.
+
+e) Submit Contributions: Submit original improvements, bug fixes, features, and other eligible Contributions through the official contribution channels, subject to Section 5.
+
+No ownership, copyright assignment, trademark ownership, or unrestricted distribution rights are transferred to You through this limited grant.
+
+---
+
+3. RESTRICTIONS — PROHIBITED ACTIVITIES
+
+Without prior explicit written permission from the Licensor, You may NOT:
+
+a) Copy, Mirror, or Re-host: Republish, mirror, independently host, deploy, or reproduce the Software, in whole or substantial part, on another website, server, repository, application, hosting platform, or app store.
+
+b) Direct Source-Code Distribution: Redistribute, upload, bundle, sell, share, or provide the Software's source files as independent downloads, templates, starter projects, packaged products, or embedded copies. Share the official repository or application link instead, subject to applicable platform permissions.
+
+c) Unauthorized Modified Versions: Publish, distribute, independently deploy, or commercially exploit modified or derivative versions of the Software outside the permissions expressly granted under this Licence.
+
+d) Rebranding or False Ownership Claims: Present the Software or any modified version as Your own original project, or falsely claim authorship, ownership, authorization, endorsement, or affiliation with 14M28 ECO.
+
+e) Removal or Alteration of Attribution: Remove, conceal, modify, or obscure the following official identifiers from the Software or its authorized presentation:
+
+- "14M28"
+- "14M28 ECO"
+- "StudioPlan"
+- "Powered by 14M28 ECO"
+- "14M28 Licence"
+- Official logos, icons, copyright notices, and other protected brand identifiers.
+
+f) Commercial Resale and Competing Products: Sell, sublicense, commercially redistribute, monetize, or operate a separate competing version of the Software, including substantially similar republished copies, without prior written authorization.
+
+g) Unauthorized Licensing: Apply another licence to the Software or represent that the Software is available under MIT, Apache-2.0, GPL, or any other licence unless the Licensor has expressly authorized that licensing arrangement.
+
+h) Misrepresentation: Use the project identity, official links, branding, or attribution in a manner that creates a false impression of official approval, partnership, sponsorship, or affiliation.
+
+i) Circumvention of Licence Restrictions: Intentionally remove or bypass licence notices, attribution requirements, or other technical or legal measures implemented to protect the Software and its authorized distribution.
+
+These restrictions apply only to rights controlled by the Licensor. They do not override mandatory legal rights, applicable third-party licences, or permissions independently granted by GitHub under its Terms of Service.
+
+---
+
+4. OWNERSHIP AND RESERVED RIGHTS
+
+4.1. Project Ownership: All copyright and other intellectual property rights in the Software remain with their respective lawful owners. Rights owned by or validly assigned or licensed to 14M28 ECO remain reserved to 14M28 ECO.
+
+4.2. No Ownership Transfer: Accessing, viewing, studying, using, or contributing to the Software does not automatically transfer ownership of the Software or any existing project intellectual property to You.
+
+4.3. Team Administration: 14M28 ECO operates as a project team or organization. Its authorized maintainers may administer, maintain, update, protect, and enforce the rights and permissions associated with the Official Project.
+
+4.4. No Implied Rights: No rights are granted except those expressly stated in this Licence.
+
+4.5. Independent Rights: Nothing in this Licence transfers ownership of intellectual property belonging to third-party authors, contributors, service providers, or other lawful rights holders.
+
+---
+
+5. DEVELOPER CONTRIBUTIONS AND CREDIT
+
+Developers and contributors are welcome to improve the Official Project.
+
+5.1. Contributor Copyright Retention: A contributor retains ownership and copyright in their original Contribution. Submission or acceptance of a Contribution does not, by itself, transfer copyright ownership to 14M28 ECO.
+
+5.2. Contributor Licence Grant: By submitting a Contribution and expressly accepting this Section's terms through an authorized written or electronic contribution agreement, the contributor grants 14M28 ECO a perpetual, worldwide, royalty-free, non-exclusive, irrevocable licence, for the full duration of the applicable intellectual property rights, to:
+
+- Use and reproduce the Contribution.
+- Modify, adapt, and create derivative works from the Contribution.
+- Integrate the Contribution into the Official Project.
+- Publish, distribute, display, and maintain the Contribution as part of the Official Project.
+- Include the Contribution in future official versions, updates, releases, and authorized distributions of the Official Project.
+- Authorize service providers and hosting partners to exercise the foregoing rights solely as reasonably necessary to maintain, host, distribute, and operate the Official Project.
+
+No copyright ownership is transferred to 14M28 ECO under this grant.
+
+5.3. No Royalty or Payment: Unless a separate written agreement states otherwise, no royalty, payment, or other financial compensation is payable to the contributor for the rights granted under this Section.
+
+5.4. Contributor Representations: By submitting a Contribution, the contributor represents that:
+
+- They have the legal authority to submit the Contribution.
+- The Contribution is original to them or they possess sufficient rights and permissions to grant the licence described above.
+- The Contribution does not knowingly infringe another person's copyright, trademark, privacy, or other legal rights.
+- The Contribution does not contain confidential or unlawfully obtained material.
+- Any third-party material included in the Contribution has been properly identified and is compatible with its proposed use.
+
+5.5. Developer Credit: When a Contribution is accepted, 14M28 ECO may recognize the contributor by their chosen name or handle in the official project credits, acknowledgements, or documentation.
+
+Such recognition is not a transfer of ownership and does not create a right to payment or permanent placement in every release.
+
+5.6. Contributor Attribution and Moral Rights: Contributors retain their applicable statutory authorship and moral rights. The contributor permits reasonable modification, adaptation, integration, and presentation of their Contribution as necessary for the Official Project, subject to applicable law.
+
+5.7. No Automatic Acceptance: Submission of a Contribution does not guarantee acceptance, integration, publication, or credit. The Licensor retains discretion over project maintenance and integration decisions.
+
+5.8. Separate Written Acceptance: The contributor's acceptance of this Contribution Licence must be recorded through an appropriate written or electronic agreement before the Contribution is treated as licensed under this Section. A Pull Request alone should not be treated as a substitute for any legally required agreement.
+
+---
+
+6. THIRD-PARTY COMPONENTS AND LICENCES
+
+The Software may reference, incorporate, or load Third-Party Components, including open-source libraries, CSS frameworks, JavaScript packages, fonts, icons, APIs, and external services.
+
+a) Third-Party Components are not owned by 14M28 ECO merely because they are used in the Software.
+
+b) Each Third-Party Component remains governed by its respective original licence, terms of service, or applicable legal conditions.
+
+c) This 14M28 Licence does not replace, override, or restrict rights independently granted under valid third-party licences.
+
+d) Users and contributors must independently comply with applicable third-party attribution, distribution, copyright, and licence obligations.
+
+e) No permission to use third-party trademarks, logos, services, or proprietary assets is granted beyond the permission available under their respective terms.
+
+---
+
+7. TRADEMARKS AND BRAND ASSETS
+
+The names "14M28", "14M28 ECO", "14M28 Licence", "StudioPlan", their associated logos, icons, visual identities, and other officially designated brand assets are reserved to their respective lawful owners.
+
+a) No trademark or brand licence is granted under this document except as strictly necessary to identify and link to the unaltered Official Project.
+
+b) Users may identify the Official Project by its genuine name when sharing official links, reviewing the Software, or discussing Contributions.
+
+c) No person may use the protected brand assets to create confusion about the origin, ownership, endorsement, or official status of another product or service.
+
+d) No person may register or use confusingly similar project names, domains, logos, or identities in a manner that infringes the lawful rights of the respective brand owners.
+
+---
+
+8. AUTOMATIC TERMINATION AND ENFORCEMENT
+
+8.1. Automatic Termination: The rights granted to You under Section 2 terminate automatically upon a material violation of this Licence, to the extent permitted by applicable law.
+
+8.2. Cessation of Unauthorized Use: Upon termination, You must cease exercising the permissions granted under this Licence and stop any unauthorized use, distribution, publication, or deployment of the Software.
+
+8.3. Enforcement Rights: The Licensor reserves the right to take appropriate lawful action against unauthorized copying, redistribution, re-hosting, impersonation, or other infringement of rights controlled by the Licensor.
+
+8.4. Legal Remedies: Depending on the nature of the infringement and applicable law, remedies may include platform takedown requests, injunctions, damages, and other available legal remedies.
+
+8.5. No Automatic Ownership Transfer: Termination of a User's permissions does not transfer any copyright or ownership interest to the Licensor beyond rights already lawfully held.
+
+8.6. Previously Granted Contributor Rights: The contributor licence granted under Section 5 is intended to be perpetual and irrevocable. Termination of a contributor's separate user permissions does not automatically revoke that previously granted licence, subject to applicable law.
+
+8.7. Survival: Provisions concerning ownership, intellectual property, contributor licences, third-party rights, trademarks, disclaimers, liability, and enforcement survive termination to the extent necessary and permitted by law.
+
+---
+
+9. NO WARRANTY AND LIMITATION OF LIABILITY
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW.
+
+THIS INCLUDES, WITHOUT LIMITATION, WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AVAILABILITY, ACCURACY, SECURITY, AND ERROR-FREE OPERATION.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, 14M28 ECO, ITS AUTHORIZED MAINTAINERS, AND CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES, LOSS OF DATA, LOSS OF PROFITS, BUSINESS INTERRUPTION, OR OTHER CLAIMS ARISING FROM OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+NOTHING IN THIS SECTION EXCLUDES OR LIMITS LIABILITY THAT CANNOT LAWFULLY BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW.
+
+---
+
+10. SEVERABILITY, NO WAIVER, AND ENTIRE AGREEMENT
+
+10.1. Severability: If any provision of this Licence is held invalid, unlawful, or unenforceable by a competent court, the remaining provisions shall continue in effect to the maximum extent permitted by law.
+
+10.2. No Waiver: Failure or delay by the Licensor to exercise or enforce any right under this Licence shall not constitute a waiver of that right.
+
+10.3. No Implied Rights: All permissions and rights not expressly granted under this Licence are reserved to their respective lawful owners.
+
+10.4. Entire Agreement: This Licence constitutes the agreement governing the permissions granted for the Software, subject to applicable third-party licences, separate written agreements, and mandatory legal requirements.
+
+10.5. Amendments: The Licensor may publish revised versions of this Licence for future releases or future permissions. A revised version does not automatically withdraw rights previously granted under an earlier version or retroactively alter existing agreements.
+
+---
+
+11. GOVERNING LAW AND JURISDICTION
+
+11.1. This Licence shall be governed by and interpreted in accordance with the laws of India, including the Copyright Act, 1957, and other applicable intellectual property and contractual laws.
+
+11.2. Applicable international copyright treaties, including the Berne Convention, shall be respected to the extent applicable.
+
+11.3. Any dispute arising out of or in connection with this Licence shall be subject to the jurisdiction of the competent courts in India having territorial and subject-matter jurisdiction, in accordance with applicable law.
+
+11.4. Nothing in this Licence prevents the Licensor or other lawful rights holders from seeking appropriate remedies in another jurisdiction where legally available.
+
+---
+
+12. PERMISSIONS AND SPECIAL LICENSING
+
+For requests involving:
+
+- Commercial licensing.
+- Enterprise integration.
+- Independent deployment or hosting.
+- Redistribution or republication.
+- Special copying permissions.
+- Official partnerships or authorized derivative projects.
+- Extended or customized usage rights.
+
+You must obtain prior written authorization from 14M28 ECO or its duly authorized representative.
+
+Official Permission and Contact Channel:
+
+https://github.com/14m28eco/StudioPlan
+
+No permission should be assumed merely because a request has been submitted. Authorization becomes effective only when expressly granted in writing by an authorized representative.
+
+---
+
+13. LICENCE IDENTIFICATION
+
+Licence Name: 14M28 Licence
+Licence Version: 1.1
+Licence Type: Source-Available Contribution License
+Licensor: 14M28 ECO
+Copyright: © 2026 14M28 ECO. All rights reserved, subject to this Licence.
+Official Repository: https://github.com/14m28eco/StudioPlan
+Official Application: https://14m28eco.github.io/StudioPlan/
+
+---
+
+END OF 14M28 LICENCE — VERSION 1.1 (2026)
