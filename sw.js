@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studioplan-pwa-v2';
+const CACHE_NAME = 'studioplan-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './favicon-32.png',
   './apple-touch-icon.png',
   './icon-192.png',
+  './badge-96.png',
   './icon-512.png',
   './icon-512-maskable.png'
 ];
@@ -124,7 +125,7 @@ try {
       const options = {
         body: notif.body || data.body || '',
         icon: notif.icon || './icon-192.png',
-        badge: './icon-192.png',
+        badge: './badge-96.png',
         tag: data.tag || 'sp-push',
         renotify: data.renotify === 'true' || data.renotify === true,
         data: {
