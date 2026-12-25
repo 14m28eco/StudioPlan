@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studioplan-pwa-v3';
+const CACHE_NAME = 'studioplan-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const APP_SHELL = [
   './apple-touch-icon.png',
   './icon-192.png',
   './badge-96.png',
+  './messages.html',
   './icon-512.png',
   './icon-512-maskable.png'
 ];
