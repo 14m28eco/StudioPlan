@@ -1,0 +1,28 @@
+{
+  "name": "studioplan-backend-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StudioPlan 2026-27 Backend Starter (Node.js + Redis + Argon2id + Postgres + BullMQ + OpenTelemetry + Brotli)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "worker": "node worker.js",
+    "test:integration": "node scripts/integration-test.js"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "argon2": "^0.41.1",
+    "bullmq": "^5.12.0",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "ioredis": "^5.4.1",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0",
+    "pino": "^9.3.2"
+  }
+}
