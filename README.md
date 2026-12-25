@@ -1,4 +1,4 @@
-StudioPlan
+StudioPlan 2026
 StudioPlan is a project by 14M28 ECO.
 Live application: https://14m28eco.github.io/StudioPlan/
 Source repository: https://github.com/14m28eco/StudioPlan
@@ -21,3 +21,25 @@ Contributors retain copyright in their own original contributions. By accepting 
 Project names, logos, branding, and other protected marks are not automatically licensed for independent use.
 Disclaimer
 The project is provided on an “AS IS” and “AS AVAILABLE” basis, to the extent permitted by applicable law. See the project licence for the full terms and limitations.
+
+
+
+
+
+StudioPlan Backend Starter (2026-27 Rules)
+Is bundle mein sabhi 11 backend/server rules ke ready-to-deploy templates hain jo StudioPlan HTML ke naye window.SP_BACKEND_CONNECTOR se directly connect hote hain.
+Quick Connect (HTML ke saath)
+Backend deploy karein (Docker Compose, Cloudflare Worker, ya Firebase Cloud Functions).
+Browser console (ya script config) mein apna deployed backend URL set karein:
+SP_BACKEND_CONNECTOR.setBaseUrl("https://api.yourdomain.com");
+SP_BACKEND_CONNECTOR.runDiagnostics().then(console.log);
+Jab tak URL set nahi hai, StudioPlan HTML apne GitHub Pages / local / Firebase mode par bina kisi error ke chalta rahega.
+Files Included
+server.js — Stateless Node.js/Express API (Redis, Argon2id, Parameterized SQL, Rate Limit, Secure Cookies, AI Key Proxy, Circuit Breaker, Structured Logs, Trace ID, Timeout, p95)
+worker.js — BullMQ background job queue worker
+cloudflare-worker.js — Edge Worker adapter
+functions-index.js — Firebase Cloud Functions adapter
+nginx.conf — Load Balancer + Brotli/Gzip + Rate Limit
+Dockerfile & docker-compose.yml — Horizontal scaling (app1, app2, worker, redis, postgres, nginx)
+_headers — CDN security & caching headers
+scripts/backup.sh, scripts/rollback.sh, scripts/integration-test.js
