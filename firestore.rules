@@ -44,6 +44,30 @@ service cloud.firestore {
     function inGroup(groupId) { return signedIn() && me() in group(groupId).members; }
     function isAdminOf(g) { return g.ownerUid == me() || me() in g.get('admins', []); }
 
+    function isPrivate(g) {
+      return g.get('isPrivate', false) == true || g.get('settings', {}).get('isPrivate', false) == true;
+    }
+    function adminRight(g, key) { return g.get('adminRights', {}).get(me(), {}).get(key, false) == true; }
+    function membersMayAdd(g) { return g.get('settings', {}).get('permissions', {}).get('addMembers', true) != false; }
+    function joinDiff() {
+      return request.resource.data.get('joinRequests', {}).diff(resource.data.get('joinRequests', {}));
+    }
+
+    // View-once / alien message: receiver may only erase it, never bring it back
+    function eraseOnly() {
+      return 'ephemeral' in resource.data
+        && changed().hasOnly(['text', 'mediaData', 'ephemeral'])
+        && request.resource.data.get('text', '') == ''
+        && request.resource.data.get('mediaData', '') == ''
+        && request.resource.data.ephemeral.consumed == true;
+    }
+    function ephemeralOk() {
+      return !changed().hasAny(['ephemeral'])
+        || ('ephemeral' in resource.data
+          && (resource.data.ephemeral.get('consumed', false) == false
+            || request.resource.data.ephemeral.get('consumed', false) == true));
+    }
+
     // Needed for email search, profile links and online status
     match /users/{userId} {
       allow get, list: if signedIn();
@@ -64,7 +88,9 @@ service cloud.firestore {
         allow create: if inChat(chatId) && request.resource.data.senderUid == me();
         allow update: if inChat(chatId)
           && (resource.data.senderUid == me()
-            || changed().hasOnly(['reactions', 'status', 'seenBy', 'poll', 'ephemeral', 'pinned']));
+            || (changed().hasOnly(['reactions', 'status', 'seenBy', 'poll', 'ephemeral', 'pinned'])
+              && ephemeralOk())
+            || eraseOnly());
       }
 
       match /p2p_signals/{signalId} {
@@ -85,25 +111,39 @@ service cloud.firestore {
       allow update: if signedIn() && (
         // owner
         resource.data.ownerUid == me()
-        // admin (cannot take ownership)
+        // admin (cannot take ownership; adding and approving need the right)
         || (me() in resource.data.get('admins', [])
-          && request.resource.data.ownerUid == resource.data.ownerUid)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && (adminRight(resource.data, 'canAddMembers')
+            || (!changed().hasAny(['joinRequests'])
+              && request.resource.data.members.removeAll(resource.data.members).size() == 0))
+          && (adminRight(resource.data, 'canAddAdmins')
+            || !changed().hasAny(['admins', 'adminRights'])))
         // member: last message preview
         || (me() in resource.data.members
           && changed().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderUid',
                                 'lastSenderName', 'lastSenderEmail', 'updatedAt']))
-        // member: add friends
+        // member: add friends directly (public groups only)
         || (me() in resource.data.members
+          && !isPrivate(resource.data)
+          && membersMayAdd(resource.data)
           && changed().hasOnly(['members', 'memberCount', 'memberMeta'])
           && request.resource.data.members.hasAll(resource.data.members)
           && !request.resource.data.members.hasAny(resource.data.get('bannedMembers', {}).keys()))
+        // member: ask admins to add friends (private groups)
+        || (me() in resource.data.members
+          && isPrivate(resource.data)
+          && changed().hasOnly(['joinRequests'])
+          && joinDiff().changedKeys().size() == 0
+          && joinDiff().removedKeys().size() == 0
+          && !joinDiff().addedKeys().hasAny(resource.data.get('bannedMembers', {}).keys()))
         // member: leave
         || (me() in resource.data.members
           && changed().hasOnly(['members', 'admins', 'memberCount'])
           && request.resource.data.members == resource.data.members.removeAll([me()])
           && request.resource.data.get('admins', []) == resource.data.get('admins', []).removeAll([me()]))
         // join a public group
-        || (resource.data.isPrivate == false
+        || (!isPrivate(resource.data)
           && !(me() in resource.data.get('bannedMembers', {}))
           && changed().hasOnly(['members', 'memberCount'])
           && request.resource.data.members.hasAll(resource.data.members)
@@ -112,8 +152,7 @@ service cloud.firestore {
         // request to join a private group
         || (!(me() in resource.data.get('bannedMembers', {}))
           && changed().hasOnly(['joinRequests'])
-          && request.resource.data.joinRequests.diff(resource.data.get('joinRequests', {}))
-               .affectedKeys().hasOnly([me()]))
+          && joinDiff().affectedKeys().hasOnly([me()]))
       );
 
       match /messages/{messageId} {
