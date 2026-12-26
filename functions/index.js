@@ -50,3 +50,61 @@ async function sendToUser(uid, p) {
   if (!tokens.length) return;
   const resp = await messaging.sendEachForMulticast({
     tokens,
+data: {
+      title: String(p.title || "StudioPlan"),
+      body: String(p.body || ""),
+      url: String(p.url || "./messages.html"),
+      tag: String(p.tag || "sp-push"),
+      renotify: "true",
+      eventType: "message",
+      chatKey: String(p.chatKey || ""),
+      toUid: String(uid)
+    },
+    webpush: {
+      headers: { Urgency: "high" },
+      fcmOptions: { link: `${SITE_BASE}/${String(p.url || "messages.html").replace(/^\.\//, "")}` }
+    },
+    android: { priority: "high" }
+  });
+  await pruneBadTokens(uid, tokens, resp.responses);
+}
+
+// 1) Personal DM push notification trigger
+exports.onNewDmMessage = onDocumentCreated("chats/{chatId}/messages/{msgId}", async (event) => {
+  const msg = event.data?.data();
+  if (!msg || !msg.senderUid || SILENT_KINDS.includes(msg.kind)) return;
+  const senderUid = String(msg.senderUid);
+  const chatId = event.params.chatId;
+  const chat = (await db.collection("chats").doc(chatId).get()).data();
+  if (!chat) return;
+  const recipients = (chat.participants || []).filter((u) => u && u !== senderUid);
+  const pm = (chat.participantMeta && chat.participantMeta[senderUid]) || {};
+  const title = cleanSenderName(msg.senderName || pm.displayName || msg.senderEmail || pm.email);
+
+  await Promise.all(recipients.map((uid) => sendToUser(uid, {
+    title,
+    body: previewText(msg, 180),
+    url: `./messages.html?chat=${encodeURIComponent(senderUid)}`,
+    tag: `sp-msg-dm:${chatId}`,
+    chatKey: `dm:${chatId}`
+  })));
+});
+
+// 2) Group chat push notification trigger
+exports.onNewGroupMessage = onDocumentCreated("groups/{groupId}/messages/{msgId}", async (event) => {
+  const msg = event.data?.data();
+  if (!msg || !msg.senderUid || SILENT_KINDS.includes(msg.kind)) return;
+  const groupId = event.params.groupId;
+  const grp = (await db.collection("groups").doc(groupId).get()).data();
+  if (!grp) return;
+  const recipients = (grp.members || []).filter((u) => u && u !== msg.senderUid);
+  const body = `${cleanSenderName(msg.senderName || msg.senderEmail)}: ${previewText(msg, 160)}`;
+
+  await Promise.all(recipients.map((uid) => sendToUser(uid, {
+    title: `#${grp.name || groupId}`,
+    body,
+    url: `./messages.html?group=${encodeURIComponent(groupId)}`,
+    tag: `sp-msg-grp:${groupId}`,
+    chatKey: `grp:${groupId}`
+  })));
+});
