@@ -5,7 +5,7 @@
  * Firebase SDK: 10.14.1 (compat)
  */
 
-const CACHE_NAME = "studioplan-shell-v3";
+const CACHE_NAME = "studioplan-shell-v4";
 const REPLY_QUEUE_CACHE = "sp-reply-queue";
 
 const CORE_ASSETS = [
@@ -156,10 +156,14 @@ async function focusOrOpenClient(targetUrl, shouldFlushReplies) {
     try {
       await match.focus();
       if (shouldFlushReplies) {
-        match.postMessage({ type: "sp:flush-replies" });
+        match.postMessage({ type: "SP_FLUSH_REPLIES" });
       }
-      if ("navigate" in match && resolvedTarget && match.url !== resolvedTarget) {
-        await match.navigate(resolvedTarget).catch(() => {});
+      if (resolvedTarget && match.url !== resolvedTarget) {
+        if (isPulseTarget) {
+          match.postMessage({ type: "SP_OPEN_CHAT", url: resolvedTarget });
+        } else if ("navigate" in match) {
+          await match.navigate(resolvedTarget).catch(() => {});
+        }
       }
       return;
     } catch (_) {
@@ -289,7 +293,8 @@ self.addEventListener("fetch", function (event) {
   // Never intercept Firebase, Firestore, Auth, FCM, AI APIs, or cross-origin requests
   if (
     url.origin !== self.location.origin ||
-    url.pathname.includes("/__sp_reply_queue/")
+    url.pathname.includes("/__sp_reply_queue/") ||
+    url.pathname.endsWith("/sw.js")
   ) {
     return;
   }
@@ -306,7 +311,7 @@ self.addEventListener("fetch", function (event) {
           return res;
         })
         .catch(function () {
-          return caches.match(req).then((hit) => hit || caches.match("./index.html"));
+          return caches.match(req).then((hit) => hit || caches.match(/messages\.html/i.test(url.pathname) ? "./messages.html" : "./index.html"));
         })
     );
     return;
