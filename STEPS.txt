@@ -1,0 +1,27 @@
+PHONE / LAPTOP SE DEPLOY KARNE KE STEPS (browser se sab ho jayega)
+
+PEHLE: Firebase Console > Firestore > Rules ka purana text copy karke save kar lo.
+Aur GitHub par ye workflow rules bhi deploy karta hai, alag se paste karne ki zaroorat nahi.
+
+1. console.firebase.google.com kholo (browser mein "Desktop site" on rakho),
+   apna project chuno, aur plan Blaze karo. Budget alert bhi laga do.
+2. Project settings > Service accounts > "Generate new private key".
+   Ek .json file download hogi. YE KEY KISI KO MAT BHEJNA, repo mein mat daalna.
+3. console.cloud.google.com > IAM. "firebase-adminsdk" wale account par
+   Edit > Add role > Owner. (Pehli deploy ke liye. Ye bahut powerful role hai,
+   deploy ho jane ke baad hata dena; agli deploy par dobara dena pad sakta hai.)
+4. GitHub repo > Settings > Secrets and variables > Actions > New repository secret
+   Name: FIREBASE_SERVICE_ACCOUNT
+   Value: .json file ka poora text paste karo.
+5. Repo mein Add file > Create new file se ye files isi naam (path) se banao
+   aur zip wala text paste karo:
+     .github/workflows/deploy-firebase.yml
+     functions/index.js
+     functions/package.json
+     firebase.json
+     firestore.rules
+   Laptop par ho to Upload files mein folder drag kar sakte ho.
+6. Repo > Actions tab > "Deploy Firebase" > Run workflow.
+7. Green tick = ho gaya. Red cross ho to us step ka error copy karke bhejo.
+   (Pehli baar permission error aaye to 5 minute baad dobara Run karo.)
+8. Dono phones par Pulse kholo, notification Allow karo, app band karke test karo.
