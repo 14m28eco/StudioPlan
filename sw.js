@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studioplan-pwa-v4';
+const CACHE_NAME = 'studioplan-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -63,14 +63,40 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-/* ===== StudioPlan Notifications: Click-to-Email + FCM Background Push ===== */
+/* ===== StudioPlan Notifications: Direct Inline Reply + Click-to-Email + FCM Background Push ===== */
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const data = (event.notification && event.notification.data) || {};
+  const notif = event.notification;
+  const data = (notif && notif.data) || {};
+  const replyText = String(event.reply || '').trim();
+  const chatKey = String(data.chatKey || '');
   const mailtoUrl = data.mailto || '';
   const targetUrl = mailtoUrl || data.url || './';
+  notif.close();
 
   event.waitUntil((async () => {
+    const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+
+    // 1) WhatsApp / Instagram-style Direct Inline Reply from Pulse message notifications
+    if (event.action === 'reply' && replyText && chatKey) {
+      const msgClient = windowClients.find((c) => c.url && c.url.includes('messages.html'));
+      if (msgClient) {
+        msgClient.postMessage({ type: 'SP_INLINE_REPLY', chatKey, text: replyText });
+        return;
+      }
+      if (windowClients.length > 0) {
+        windowClients[0].postMessage({ type: 'SP_INLINE_REPLY', chatKey, text: replyText });
+        return;
+      }
+      if (self.clients && typeof self.clients.openWindow === 'function') {
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        return self.clients.openWindow(
+          `${targetUrl}${sep}autoReply=${encodeURIComponent(replyText)}&replyKey=${encodeURIComponent(chatKey)}`
+        );
+      }
+      return;
+    }
+
+    // 2) Existing Click-to-Email (mailto) flow
     if (mailtoUrl && self.clients && typeof self.clients.openWindow === 'function') {
       try {
         await self.clients.openWindow(mailtoUrl);
@@ -78,7 +104,15 @@ self.addEventListener('notificationclick', (event) => {
       } catch (_) {}
     }
 
-    const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // 3) Focus existing tab (prefer messages.html if this is a chat notification)
+    if (chatKey) {
+      const msgClient = windowClients.find((c) => c.url && c.url.includes('messages.html'));
+      if (msgClient && 'focus' in msgClient) {
+        msgClient.postMessage({ type: 'SP_OPEN_CHAT', chatKey });
+        return msgClient.focus();
+      }
+    }
+
     for (const client of windowClients) {
       try {
         if ('focus' in client) {
@@ -123,16 +157,21 @@ try {
       const notif = (payload && payload.notification) || {};
       const data = (payload && payload.data) || {};
       const title = notif.title || data.title || 'StudioPlan';
+      const isMsgPush = data.eventType === 'message' && !!data.chatKey;
       const options = {
         body: notif.body || data.body || '',
         icon: notif.icon || './icon-192.png',
         badge: './badge-96.png',
         tag: data.tag || 'sp-push',
         renotify: data.renotify === 'true' || data.renotify === true,
+        actions: isMsgPush
+          ? [{ action: 'reply', type: 'text', title: 'Reply', placeholder: 'Type a reply...' }]
+          : [],
         data: {
           url: data.url || './',
           mailto: data.mailto || '',
-          eventType: data.eventType || 'push'
+          eventType: data.eventType || 'push',
+          chatKey: data.chatKey || ''
         }
       };
       return self.registration.showNotification(title, options);
