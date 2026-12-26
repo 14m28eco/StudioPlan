@@ -1,0 +1,26 @@
+name: Deploy Firebase
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT: gen-lang-client-0554388181
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        working-directory: functions
+      - name: Service account key
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/key.json" >> "$GITHUB_ENV"
+      - run: npx -y firebase-tools@14 deploy --only functions,firestore:rules --project "$PROJECT" --non-interactive
+      - name: Old build image cleanup policy
+        if: always()
+        run: npx -y firebase-tools@14 functions:artifacts:setpolicy --project "$PROJECT" --force
