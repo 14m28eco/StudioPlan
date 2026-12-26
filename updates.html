@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f8f8f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
+<title>Updates | StudioPlan</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./site.css?v=2">
+<main>
+<header><img src="./icon-192.png" alt="">StudioPlan<a class="open" href="./index.html">Open website</a></header>
+<nav><a href="./updates.html" aria-current="page">Updates</a><a href="./guide.html">Guide</a><a href="./install.html">Install</a><a href="./faq.html">FAQ</a><a href="./about.html">About</a><a href="./notify-test.html">Test</a></nav>
+
+<h1>What’s new</h1>
+<p class="sub">Every change to StudioPlan and Pulse, newest first.</p>
+<ul class="line" id="list"></ul>
+<p class="sub" id="status">Loading the latest changes…</p>
+<p><a href="./messages.html">Open Pulse chat</a></p>
+</main>
+<script src="./site.js"></script>
+<script>
+const REPO = "14m28eco/StudioPlan";
+const NEW_DAYS = 7; // use 30 to keep the "New" label for a month
+const NOTES = [
+  "Unread message counts now include messages sent while you were away.",
+  "Group info shows buttons based on your role, and private groups use add requests.",
+  "View-once media closes with the back button and is greyed out after opening.",
+  "Alien mode syncs on both devices and shows a short line in the chat.",
+  "Voice messages can be turned into text when a supported AI key is connected."
+].map((text) => ({ text, date: "2026-12-26T12:00:00+05:30" }));
+
+// Picks a drawing from the words in the update
+const ART = [
+  [/alien/i, '<path class="a" d="M150 14c-22 0-34 16-32 32 2 14 18 32 32 34 14-2 30-20 32-34 2-16-10-32-32-32zM132 44q12 0 14 14-13 0-14-14zM168 44q-12 0-14 14 13 0 14-14z"/>'],
+  [/voice|audio|call/i, '<path class="a" d="M70 46v0M90 34v24M110 20v52M130 36v20M150 14v64"/><path class="b g" d="M170 30v32M190 40v12M210 22v48M230 38v16"/>'],
+  [/group|member|request/i, '<g class="a"><circle cx="150" cy="30" r="12"/><path d="M128 74q0-24 22-24t22 24"/></g><g class="b g"><circle cx="100" cy="38" r="9"/><path d="M84 72q0-20 16-20t16 20"/><circle cx="200" cy="38" r="9"/><path d="M184 72q0-20 16-20t16 20"/></g>'],
+  [/view|photo|video|media/i, '<path class="a" d="M100 46q50-44 100 0-50 44-100 0z"/><circle class="a" cx="150" cy="46" r="11"/><circle class="b g" cx="150" cy="46" r="34" stroke-dasharray="4 8"/>'],
+  [/notif/i, '<path class="a" d="M128 62h44l-6-8V40a16 16 0 0 0-32 0v14zM143 70q7 8 14 0"/><path class="b g" d="M108 30q-9 14 0 28M192 30q9 14 0 28"/>'],
+  [/./, '<path class="a" d="M70 20h90v36H96l-14 12V56H70z"/><path class="b g" d="M150 38h80v32h-12v12l-14-12h-54z"/>']
+];
+const art = (text) => `<svg class="art" viewBox="0 0 300 92" aria-hidden="true">${ART.find((a) => a[0].test(text))[1]}</svg>`;
+
+function show(items) {
+  const list = document.getElementById("list");
+  list.textContent = "";
+  items.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach((u) => {
+    const li = document.createElement("li");
+    const time = document.createElement("time");
+    time.textContent = new Date(u.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    if (Date.now() - new Date(u.date) < NEW_DAYS * 864e5) {
+      const tag = document.createElement("span");
+      tag.className = "new";
+      tag.textContent = "New";
+      time.appendChild(tag);
+    }
+    li.append(time, document.createTextNode(u.text));
+    li.insertAdjacentHTML("beforeend", art(u.text));
+    li.insertAdjacentHTML("beforeend", window.pattern(u.text));
+    list.appendChild(li);
+  });
+}
+show([...NOTES]);
+fetch(`https://api.github.com/repos/${REPO}/commits?per_page=50`)
+  .then((r) => { if (!r.ok) throw 0; return r.json(); })
+  .then((commits) => {
+    // only commits made after the notes above; merge commits are skipped
+    const fresh = commits
+      .filter((c) => new Date(c.commit.author.date) > new Date("2026-12-27T00:00:00+05:30") && !c.commit.message.startsWith("Merge"))
+      .map((c) => ({ date: c.commit.author.date, text: c.commit.message.split("\n")[0].replace(/^Add files via upload$/i, "New files uploaded") }));
+    show([...NOTES, ...fresh]);
+    document.getElementById("status").textContent = "";
+  })
+  .catch(() => { document.getElementById("status").textContent = "Could not load the latest changes from GitHub. Please try again later."; });
+</script>
