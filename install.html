@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Install | StudioPlan</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./site.css?v=3">
+<main>
+<header><img src="./icon-192.png" alt="">StudioPlan<a class="open" href="./index.html">Open website</a></header>
+<nav><a href="./all-guides.html">← All Guides</a></nav>
+<div class="hero"><img src="./icon-192.png" alt="StudioPlan icon"><h1>Install StudioPlan</h1><p class="sub">No app store needed. It opens from your home screen like any app.</p><button id="ins" class="btn" style="border:0;font:700 16px system-ui;cursor:pointer">Install app</button><p class="sub" id="msg" role="status"></p></div>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="g" d="M122 8h56v76h-56z"/><path class="a" d="M150 24v30M138 44l12 12 12-12"/><path d="M136 70h28"/></svg><h2>Android with Chrome</h2><ol><li>Open this page in Chrome.</li><li>Tap Install app above.</li><li>If no window appears, tap the three dots.</li><li>Choose Install app or Add to Home screen.</li></ol></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="g" d="M90 12h120v68H90zM90 30h120"/><path class="a" d="M108 46h50M108 62h74"/><path class="b" d="M176 46l8 7 14-15"/></svg><h2>iPhone and iPad</h2><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Choose Add to Home Screen, then Add.</li></ol><p>Apple does not let a web button install directly.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M70 20h90v36H96l-14 12V56H70z"/><path class="b g" d="M150 38h80v32h-12v12l-14-12h-54z"/></svg><h2>Computer</h2><ol><li>Open the website in Chrome or Edge.</li><li>Click the install icon in the address bar.</li><li>Confirm with Install.</li></ol></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M128 62h44l-6-8V40a16 16 0 0 0-32 0v14zM143 70q7 8 14 0"/><path class="b g" d="M108 30q-9 14 0 28M192 30q9 14 0 28"/></svg><h2>Good to know</h2><p>Open the app once after installing and allow notifications. Updates arrive when you reopen it online. To remove it, hold the icon and choose Uninstall or Remove.</p></section>
+<script>
+let ask; const msg = document.getElementById("msg");
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; });
+addEventListener("appinstalled", () => { msg.textContent = "Installed. Look for the icon on your home screen."; });
+document.getElementById("ins").onclick = async () => {
+  if (!ask) { msg.textContent = "Your browser did not offer direct install, or the app is already installed. Follow the steps below."; return; }
+  ask.prompt(); await ask.userChoice; ask = null;
+};
+</script>
+</main>
