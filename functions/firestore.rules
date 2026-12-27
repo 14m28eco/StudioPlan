@@ -29,6 +29,11 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == userId;
     }
 
+    // Push tokens: only the owner can see them
+    match /users/{userId}/private/{docId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
     // ===== Pulse: chat, group and call rules =====
 
     function me() { return request.auth.uid; }
