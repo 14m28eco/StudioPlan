@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Notification test | StudioPlan</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./site.css?v=3">
+<main>
+<header><img src="./icon-192.png" alt="">StudioPlan<a class="open" href="./index.html">Open website</a></header>
+<nav><a href="./all-guides.html">← All Guides</a></nav>
+<style>
+.row{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;font:600 15px system-ui;cursor:pointer;animation:in .4s ease both}
+.row i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:10px;vertical-align:middle}
+.row i svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ok i{background:#16a34a}.bad i{background:#dc2626}.warn i{background:#d97706}
+.load i{border:3px solid var(--line);border-top-color:var(--teal);animation:spin .7s linear infinite}
+.row p{margin:10px 0 0;font-weight:400;color:var(--soft)}
+#bar{height:6px;border-radius:9px;background:var(--line);margin:14px 0;overflow:hidden}
+#bar b{display:block;height:100%;width:0;background:var(--teal);transition:width .4s}
+.btn{border:0;width:100%;margin-top:10px;font:700 15px system-ui;cursor:pointer}.btn:disabled{opacity:.5}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.row,.row i{animation:none}}
+</style>
+<h1>Website check</h1>
+<p class="sub">Tests this phone and the website. Tap any result to see what it means.</p>
+<button class="btn" id="go">Run the test</button>
+<button class="btn" id="fix">Fix problems</button>
+<div id="bar"><b></b></div>
+<p id="sum" role="status"></p>
+<div id="log"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const ICON = { ok: "M5 13l4 4L19 7", bad: "M6 6l12 12M18 6L6 18", warn: "M12 5v9M12 19v.01", load: "" };
+const limit = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("No answer in 10 seconds")), 10000))]);
+const ok = (t) => ["ok", t], bad = (t) => ["bad", t], warn = (t) => ["warn", t];
+const file = (name, need) => async () => {
+  const r = await limit(fetch("./" + name, { cache: "no-store" }));
+  return r.ok ? ok(name + " was found on the website.") : (need ? bad : warn)(name + " is missing (error " + r.status + "). Upload it to the same GitHub folder.");
+};
+const registration = async () => {
+  await navigator.serviceWorker.register("./sw.js");
+  return limit(navigator.serviceWorker.ready);
+};
+const CHECKS = [
+  ["Internet", async () => navigator.onLine ? ok("This device is online.") : bad("You are offline. Turn on mobile data or Wi-Fi.")],
+  ["Secure connection", async () => isSecureContext ? ok("The page uses HTTPS.") : bad("Open the site with an https:// address.")],
+  ["Browser support", async () => "Notification" in window && "serviceWorker" in navigator && "PushManager" in window ? ok("This browser supports push notifications.") : bad("Use Chrome on Android or a computer. On iPhone, add the site to the Home Screen first.")],
+  ["Website page", file("index.html", true)],
+  ["Chat file", file("messages.html", true)],
+  ["App manifest", file("manifest.json", true)],
+  ["App icon", file("icon-192.png")],
+  ["Worker file", async () => {
+    const r = await limit(fetch("./sw.js", { cache: "no-store" }));
+    if (!r.ok) return bad("sw.js is missing. Upload it next to the website files.");
+    return (await r.text()).includes("studioplan-pwa-v6") ? ok("The new sw.js is uploaded.") : warn("An older or different sw.js is uploaded. Upload the latest one.");
+  }],
+  ["Notification permission", async () => {
+    const p = Notification.permission;
+    return p === "granted" ? ok("Notifications are allowed.") : p === "denied" ? bad("Blocked. A page cannot change this. Tap the icon beside the address, open Permissions and allow Notifications.") : warn("Not asked yet. Tap Fix problems and choose Allow.");
+  }],
+  ["Service worker", async () => { await registration(); return ok("The background worker is running."); }],
+  ["Test notification", async () => {
+    if (Notification.permission !== "granted") return warn("Skipped until notifications are allowed.");
+    await (await registration()).showNotification("StudioPlan test", { body: "Notifications work on this device", tag: "sp-test" });
+    return ok("Sent. If you do not see it, turn on notifications for Chrome in phone settings and switch off Do Not Disturb.");
+  }],
+  ["Push token", async () => {
+    if (Notification.permission !== "granted") return warn("Skipped until notifications are allowed.");
+    if (!firebase.apps.length) firebase.initializeApp({ apiKey: "AIzaSyCQvgAn10p8CZu5x4odpHkdFF_zFwnItlA", projectId: "gen-lang-client-0554388181", messagingSenderId: "203193137344", appId: "1:203193137344:web:ce1fdae6534efa40899525" });
+    const t = await limit(firebase.messaging().getToken({ vapidKey: "BHspqmMVlRTmCDz6OmMYsp4cF3bKFka3TSl5rzqrHHYJtWA_2FN_bv6UZfwBhCI7lo6dzVgeqpkO-Qpb7PkWJrI", serviceWorkerRegistration: await registration() }));
+    return t ? ok("This device can receive push messages.") : bad("No token was created. Check the internet and try Fix problems.");
+  }],
+  ["Saved data", async () => { localStorage.setItem("sp_t", "1"); localStorage.removeItem("sp_t"); return ok("The browser can save app data."); }],
+  ["Database connection", async () => { await limit(fetch("https://firestore.googleapis.com/", { mode: "no-cors" })); return ok("Google’s database service can be reached. This does not test your rules."); }],
+  ["Message push server", async () => warn("This page cannot check it. In GitHub, open Actions and make sure Deploy Firebase has a green tick. The Firebase project also needs the Blaze plan.")]
+];
+function paint(row, name, state, text) {
+  row.className = "row " + state;
+  row.innerHTML = `<i><svg viewBox="0 0 24 24"><path d="${ICON[state]}"/></svg></i>`;
+  row.append(name);
+  const p = document.createElement("p");
+  p.textContent = text || "Checking…";
+  p.hidden = true;
+  row.append(p);
+  row.setAttribute("aria-label", name + ": " + ({ ok: "passed", bad: "failed", warn: "needs attention", load: "checking" })[state]);
+  row.onclick = () => { p.hidden = !p.hidden; };
+}
+async function run() {
+  $("go").disabled = $("fix").disabled = true;
+  $("log").textContent = "";
+  const count = { ok: 0, bad: 0, warn: 0 };
+  for (let i = 0; i < CHECKS.length; i++) {
+    const [name, test] = CHECKS[i];
+    const row = document.createElement("button");
+    paint(row, name, "load");
+    $("log").append(row);
+    let result;
+    try { [result] = await Promise.all([test(), new Promise((r) => setTimeout(r, 350))]); }
+    catch (e) { result = warn("Could not complete this check: " + e.message); }
+    paint(row, name, ...result);
+    count[result[0]]++;
+    $("bar").firstChild.style.width = ((i + 1) / CHECKS.length) * 100 + "%";
+  }
+  $("sum").textContent = `${count.ok} passed, ${count.bad} failed, ${count.warn} to review.`;
+  $("go").disabled = $("fix").disabled = false;
+}
+$("go").onclick = run;
+$("fix").onclick = async () => {
+  $("fix").disabled = $("go").disabled = true;
+  $("sum").textContent = "Fixing, then reloading…";
+  try {
+    if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    if (window.caches) for (const k of await caches.keys()) if (k.startsWith("studioplan-pwa-")) await caches.delete(k);
+    if ("serviceWorker" in navigator) await (await registration()).update();
+  } catch (_) {}
+  try { sessionStorage.setItem("sp_rerun", "1"); } catch (_) {}
+  location.reload();
+};
+try { if (sessionStorage.getItem("sp_rerun")) { sessionStorage.removeItem("sp_rerun"); run(); } } catch (_) {}
+</script>
+</main>
