@@ -26,11 +26,15 @@ function previewText(msg, max) {
   return String(KIND_LABELS[msg.kind] || msg.text || "Sent an attachment").slice(0, max);
 }
 
+// Tokens live in users/{uid}/private/push; old fields are read until every device has moved
+const userRef = (uid) => db.collection("users").doc(uid);
+const pushRef = (uid) => userRef(uid).collection("private").doc("push");
+
 async function collectUserTokens(uid) {
-  const snap = await db.collection("users").doc(uid).get();
-  if (!snap.exists) return [];
-  const data = snap.data() || {};
-  const all = [...(Array.isArray(data.fcmTokens) ? data.fcmTokens : []), data.fcmToken];
+  const [pushSnap, userSnap] = await Promise.all([pushRef(uid).get(), userRef(uid).get()]);
+  const push = pushSnap.data() || {};
+  const old = userSnap.data() || {};
+  const all = [...(push.tokens || []), ...(old.fcmTokens || []), old.fcmToken];
   return Array.from(new Set(all.filter((t) => typeof t === "string" && t.trim()).map((t) => t.trim())));
 }
 
@@ -38,11 +42,12 @@ async function pruneBadTokens(uid, tokens, responses) {
   const codes = ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"];
   const bad = tokens.filter((t, i) => codes.includes(responses[i].error?.code));
   if (!bad.length) return;
-  const userRef = db.collection("users").doc(uid);
+  await pushRef(uid).set({ tokens: FieldValue.arrayRemove(...bad) }, { merge: true }).catch(() => {});
+  const old = (await userRef(uid).get()).data();
+  if (!old || (!old.fcmToken && !old.fcmTokens)) return;
   const patch = { fcmTokens: FieldValue.arrayRemove(...bad) };
-  const snap = await userRef.get();
-  if (snap.exists && bad.includes((snap.data() || {}).fcmToken)) patch.fcmToken = FieldValue.delete();
-  await userRef.set(patch, { merge: true }).catch(() => {});
+  if (bad.includes(old.fcmToken)) patch.fcmToken = FieldValue.delete();
+  await userRef(uid).set(patch, { merge: true }).catch(() => {});
 }
 
 async function sendToUser(uid, p) {
@@ -50,7 +55,7 @@ async function sendToUser(uid, p) {
   if (!tokens.length) return;
   const resp = await messaging.sendEachForMulticast({
     tokens,
-data: {
+    data: {
       title: String(p.title || "StudioPlan"),
       body: String(p.body || ""),
       url: String(p.url || "./messages.html"),
