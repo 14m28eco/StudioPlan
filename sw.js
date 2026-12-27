@@ -5,7 +5,7 @@
  * Firebase SDK: 10.14.1 (compat)
  */
 
-const CACHE_NAME = "studioplan-shell-v4";
+const CACHE_NAME = "studioplan-pwa-v6";
 const REPLY_QUEUE_CACHE = "sp-reply-queue";
 
 const CORE_ASSETS = [
@@ -18,9 +18,7 @@ const CORE_ASSETS = [
   "./favicon-32.png"
 ];
 
-/* --------------------------------------------------------------------------
- * 1. Firebase Cloud Messaging Setup (Background Push)
- * -------------------------------------------------------------------------- */
+/* 1. Firebase Cloud Messaging Setup (Background Push) */
 let messaging = null;
 try {
   importScripts(
@@ -45,9 +43,7 @@ try {
   console.warn("[sw.js] Firebase Messaging init skipped:", err);
 }
 
-/* --------------------------------------------------------------------------
- * 2. Helpers: Notification Builder + Reply Queue
- * -------------------------------------------------------------------------- */
+/* 2. Helpers: Notification Builder + Reply Queue */
 function normalizeUrl(rawUrl, fallback) {
   const fb = fallback || "./index.html";
   if (!rawUrl || typeof rawUrl !== "string") return fb;
@@ -86,19 +82,14 @@ function buildNotificationOptions(payloadData, notifObj) {
       mailto: data.mailto || "",
       eventType: eventType,
       chatKey: data.chatKey || "",
-      uid: data.uid || ""
+      uid: data.uid || data.toUid || ""
     }
   };
 
   // Add inline reply box for Pulse chat notifications
   if (isMessage && data.chatKey) {
     options.actions = [
-      {
-        action: "reply",
-        type: "text",
-        title: "Reply",
-        placeholder: "Type a reply..."
-      }
+      { action: "reply", type: "text", title: "Reply", placeholder: "Type a reply..." }
     ];
   }
 
@@ -134,10 +125,7 @@ async function focusOrOpenClient(targetUrl, shouldFlushReplies) {
   const resolvedTarget = new URL(targetUrl || "./index.html", self.location.href).href;
   const isPulseTarget = /messages\.html/i.test(resolvedTarget);
 
-  const clientList = await self.clients.matchAll({
-    type: "window",
-    includeUncontrolled: true
-  });
+  const clientList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
 
   // Prefer matching app window (Pulse vs StudioPlan)
   let match = clientList.find((c) => {
@@ -174,9 +162,7 @@ async function focusOrOpenClient(targetUrl, shouldFlushReplies) {
   return self.clients.openWindow(resolvedTarget);
 }
 
-/* --------------------------------------------------------------------------
- * 3. FCM Background Message Handler
- * -------------------------------------------------------------------------- */
+/* 3. FCM Background Message Handler */
 if (messaging) {
   messaging.onBackgroundMessage(function (payload) {
     const p = payload || {};
@@ -185,9 +171,7 @@ if (messaging) {
   });
 }
 
-/* --------------------------------------------------------------------------
- * 4. Generic Web Push Fallback (if push arrives without FCM auto-handler)
- * -------------------------------------------------------------------------- */
+/* 4. Generic Web Push Fallback */
 self.addEventListener("push", function (event) {
   if (!event.data) return;
 
@@ -211,9 +195,7 @@ self.addEventListener("push", function (event) {
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
-/* --------------------------------------------------------------------------
- * 5. Notification Click Handler (Inline Reply + Deep Link + Mailto)
- * -------------------------------------------------------------------------- */
+/* 5. Notification Click Handler (Inline Reply + Deep Link + Mailto) */
 self.addEventListener("notificationclick", function (event) {
   const notification = event.notification;
   const data = (notification && notification.data) || {};
@@ -241,9 +223,7 @@ self.addEventListener("notificationclick", function (event) {
   event.waitUntil(focusOrOpenClient(targetUrl, false));
 });
 
-/* --------------------------------------------------------------------------
- * 6. Lifecycle: Install & Activate
- * -------------------------------------------------------------------------- */
+/* 6. Lifecycle: Install & Activate */
 self.addEventListener("install", function (event) {
   self.skipWaiting();
   event.waitUntil(
@@ -276,9 +256,7 @@ self.addEventListener("activate", function (event) {
   );
 });
 
-/* --------------------------------------------------------------------------
- * 7. Fetch Strategy (Network-First for HTML/APIs, Cache Fallback for Offline)
- * -------------------------------------------------------------------------- */
+/* 7. Fetch Strategy (Network-First for HTML, Cache Fallback for Offline) */
 self.addEventListener("fetch", function (event) {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -336,9 +314,7 @@ self.addEventListener("fetch", function (event) {
   );
 });
 
-/* --------------------------------------------------------------------------
- * 8. Optional message channel from app pages
- * -------------------------------------------------------------------------- */
+/* 8. Optional message channel from app pages */
 self.addEventListener("message", function (event) {
   if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
