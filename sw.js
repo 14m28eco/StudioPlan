@@ -1,5 +1,5 @@
-/* StudioPlan + Pulse sw.js (v9) */
-const CACHE_NAME = "studioplan-pwa-v9";
+/* StudioPlan + Pulse sw.js (v10) */
+const CACHE_NAME = "studioplan-pwa-v10";
 const CORE = ["./", "./index.html", "./messages.html", "./manifest.json", "./icon-192.png", "./badge-96.png", "./favicon-32.png"];
 
 let messaging = null;
@@ -170,7 +170,16 @@ self.addEventListener("push", (e) => {
   if (!e.data) return;
   let j;
   try { j = e.data.json(); } catch (_) { j = { data: { body: e.data.text() } }; }
-  if (messaging && (j.from || j.fcmMessageId)) return;
+  if (messaging && (j.from || j.fcmMessageId)) {
+    /* StudioPlan khuli ho par Pulse nahi: Firebase call ki notification nahi dikhata, hum dikhayenge */
+    const d = j.data || {};
+    if (d.eventType !== "call" && d.eventType !== "group_call") return;
+    e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const seen = list.filter((c) => c.visibilityState === "visible");
+      if (seen.length && !seen.some((c) => /messages\.html/i.test(c.url))) return show(d);
+    }));
+    return;
+  }
   e.waitUntil(show(j.data || j, j.notification));
 });
 
