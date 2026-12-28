@@ -1,5 +1,5 @@
-/* StudioPlan + Pulse sw.js (v10) */
-const CACHE_NAME = "studioplan-pwa-v10";
+/* StudioPlan + Pulse sw.js (v11) */
+const CACHE_NAME = "studioplan-pwa-v11";
 const CORE = ["./", "./index.html", "./messages.html", "./manifest.json", "./icon-192.png", "./badge-96.png", "./favicon-32.png"];
 
 let messaging = null;
@@ -123,12 +123,27 @@ self.addEventListener("message", (e) => {
   e.waitUntil(caches.open("sp-auth-state").then((c) => c.put(MODE_KEY(), new Response(e.data.mode))));
 });
 
+/* app band ho tab bhi: push phone tak pahuncha = double tick */
+async function cDelivered(chatKey) {
+  const a = await cAuth();
+  const path = (chatKey.startsWith("grp:") ? "groups/" : "chats/") + encodeURIComponent(chatKey.replace(/^(dm|grp):/, ""));
+  const last = (await cFs(a, path)).fields?.lastMessageAt;
+  if (!last) return;
+  const r = await fetch(C_DB + path + "?currentDocument.exists=true&updateMask.fieldPaths=" + encodeURIComponent("deliveredAt.`" + a.uid + "`"), {
+    method: "PATCH",
+    headers: { Authorization: "Bearer " + a.token, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { deliveredAt: { mapValue: { fields: { [a.uid]: last } } } } })
+  });
+  if (!r.ok) throw new Error("delivered " + r.status);
+}
+
 async function show(data, n) {
   const d = data || {}; n = n || {};
   const type = String(d.eventType || d.type || "general");
   const isCall = ["call", "dm_call", "group_call", "incoming_call"].includes(type) || !!d.callId;
   const isGroupCall = type === "group_call";
   const isMsg = type === "message" && !!d.chatKey;
+  const marked = isMsg && cDelivered(d.chatKey).catch((e) => console.warn("[sw] delivery:", e));
   const o = {
     body: String(n.body || d.body || d.message || ""),
     icon: d.icon || "./icon-192.png",
@@ -154,6 +169,7 @@ async function show(data, n) {
   }
   const title = String(n.title || d.title || "StudioPlan");
   await self.registration.showNotification(title, o);
+  await marked;
   if (!isCall || mode === "silent") return;
   /* notification hatne tak baar baar alert (lagbhag 30 second) */
   for (let i = 0; i < 7; i++) {
