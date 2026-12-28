@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notification Fix — StudioPlan</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f4f3f1;--card:#fff;--ink:#151515;--mute:#6b7280;--brand:#0f766e;--brand-soft:#ccfbf1;--warn:#b45309;--warn-bg:#fef3c7;--bad:#dc2626;--line:#e5e7eb;--overlay:rgba(0,0,0,.48)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#f3f4f6;--mute:#9ca3af;--brand:#14b8a6;--brand-soft:#134e4a;--warn:#fbbf24;--warn-bg:#3b2f0b;--bad:#f87171;--line:#2a2f38;--overlay:rgba(0,0,0,.68)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:420px;margin:0 auto}
+.brand-head{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.app-icon{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:0 0 40px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+h1{font-size:24px;margin:0;line-height:1.2}
+p{margin:0;color:var(--mute)}
+ul{list-style:none;padding:4px 16px;margin:20px 0;background:var(--card);border-radius:18px}
+li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+li:last-child{border:0}
+i{font-style:normal;width:24px;text-align:center;flex:0 0 24px}
+.bad{color:var(--bad)}
+.warn-text{color:var(--warn)}
+button,a.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:600 17px system-ui,-apple-system,sans-serif;background:var(--brand);color:#fff;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button.secondary{background:transparent;color:var(--brand);border:1.5px solid var(--line);margin-top:8px;padding:12px;font-size:15px}
+#msg{margin:16px 0;text-align:center;color:var(--ink);font-size:15px}
+#help{display:none;background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 14px;border:1px solid var(--line)}
+#help.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+#help b{display:block;margin-bottom:6px;font-size:15px}
+#help ol{margin:0 0 10px;padding-left:20px;font-size:14px}
+#help ol:last-child{margin-bottom:0}
+#help p{color:var(--ink);font-size:14px;margin-bottom:10px}
+#help button{padding:11px 14px;font-size:15px;border-radius:12px}
+a.btn{margin-top:10px;background:transparent;color:var(--brand)}
+.tip-link{display:block;width:100%;background:none;border:0;color:var(--mute);font:500 14px system-ui,-apple-system,sans-serif;text-decoration:underline;margin-top:6px;padding:8px;cursor:pointer}
+
+/* Direct in-page popup modal */
+#modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+#modal.open{display:flex}
+.modal-card{width:100%;max-width:360px;background:var(--card);color:var(--ink);border-radius:22px;padding:22px 20px;box-shadow:0 16px 40px rgba(0,0,0,.28);text-align:center}
+.modal-icon{width:52px;height:52px;border-radius:14px;object-fit:cover;margin:0 auto 12px;display:block}
+.modal-card h2{font-size:19px;margin:0 0 8px}
+.modal-card p{font-size:14px;color:var(--mute);margin:0 0 14px}
+.modal-card ol{text-align:left;font-size:14px;margin:0 0 16px;padding-left:20px;line-height:1.6}
+.modal-card button{padding:14px;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand-head">
+  <img class="app-icon" src="./icon-192.png" alt="StudioPlan" onerror="this.style.display='none'">
+  <h1>Notification Fix</h1>
+</div>
+<p>Message aur call ki notification nahi aa rahi? Ek button dabayein.</p>
+<ul>
+<li id="s0"><i>○</i><span>Notification permission</span></li>
+<li id="s1"><i>○</i><span>Login</span></li>
+<li id="s2"><i>○</i><span>Background service</span></li>
+<li id="s3"><i>○</i><span>Phone register</span></li>
+<li id="s4"><i>○</i><span>Test notification</span></li>
+</ul>
+<div id="help"></div>
+<button id="fix" type="button">Fix karein</button>
+<div id="msg" role="status"></div>
+<button id="batteryBtn" class="tip-link" type="button">Battery saver / phone settings guide dekhein</button>
+<a class="btn" href="./index.html">App kholein</a>
+</main>
+
+<!-- Auto-detected popup modal -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <img class="modal-icon" src="./icon-192.png" alt="StudioPlan" onerror="this.style.display='none'">
+    <h2 id="modalTitle"></h2>
+    <p id="modalDesc"></p>
+    <ol id="modalSteps" style="display:none"></ol>
+    <button id="modalAction" type="button"></button>
+    <button id="modalClose" class="secondary" type="button">Baad mein</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script>
+const PUSH_URL = "https://script.google.com/macros/s/AKfycbzl45BIq_UkfXXPdZNaUmICzJbsgHu-YdSyMJ8gNtk9rEQ7OzNugGTeGa-PnnU91F9z/exec";
+const VAPID = "BHspqmMVlRTmCDz6OmMYsp4cF3bKFka3TSl5rzqrHHYJtWA_2FN_bv6UZfwBhCI7lo6dzVgeqpkO-Qpb7PkWJrI";
+const $ = (id) => document.getElementById(id);
+const say = (t) => { $("msg").textContent = t; };
+const mark = (n, state) => {
+  const icon = $("s" + n).querySelector("i");
+  icon.textContent = { run: "⏳", ok: "✅", bad: "✖", warn: "⚠" }[state] || "○";
+  icon.className = state === "bad" ? "bad" : (state === "warn" ? "warn-text" : "");
+};
+const fail = (text) => Object.assign(new Error(text), { friendly: true });
+const limit = (promise, ms, text) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(fail(text)), ms))]);
+
+let authReady, gotTest = () => {}, listening = false, popupShownOnce = false;
+try {
+  firebase.initializeApp({
+    apiKey: "AIzaSyCQvgAn10p8CZu5x4odpHkdFF_zFwnItlA",
+    authDomain: "gen-lang-client-0554388181.firebaseapp.com",
+    projectId: "gen-lang-client-0554388181",
+    storageBucket: "gen-lang-client-0554388181.firebasestorage.app",
+    messagingSenderId: "203193137344",
+    appId: "1:203193137344:web:ce1fdae6534efa40899525"
+  });
+  authReady = new Promise((done) => { const stop = firebase.auth().onAuthStateChanged((u) => { stop(); done(u); }); });
+} catch (e) {
+  say("Internet check karke page reload karein.");
+}
+
+/* Modal popup helper */
+function openPopup({ title, desc, steps = [], btnText = "OK", onAction = null, closeText = "Band karein" }) {
+  $("modalTitle").textContent = title;
+  $("modalDesc").textContent = desc || "";
+  const ol = $("modalSteps");
+  ol.textContent = "";
+  if (steps.length) {
+    ol.style.display = "block";
+    steps.forEach((s) => { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+  } else {
+    ol.style.display = "none";
+  }
+  const act = $("modalAction");
+  act.textContent = btnText;
+  act.onclick = () => {
+    closePopup();
+    if (onAction) onAction();
+  };
+  $("modalClose").textContent = closeText;
+  $("modal").classList.add("open");
+}
+function closePopup() { $("modal").classList.remove("open"); }
+$("modalClose").onclick = closePopup;
+
+/* Help banner helper */
+function help(title, steps, isWarn = false, actionBtn = null) {
+  const box = $("help");
+  box.textContent = "";
+  box.className = isWarn ? "warn" : "";
+  box.style.display = title ? "block" : "none";
+  if (!title) return;
+  const b = document.createElement("b");
+  b.textContent = title;
+  box.appendChild(b);
+  if (steps && steps.length) {
+    const list = document.createElement("ol");
+    steps.forEach((t) => { const li = document.createElement("li"); li.textContent = t; list.appendChild(li); });
+    box.appendChild(list);
+  }
+  if (actionBtn) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = actionBtn.text;
+    btn.onclick = actionBtn.onClick;
+    box.appendChild(btn);
+  }
+}
+
+/* Battery Saver guidance popup */
+function showBatteryGuide(isLowBattery = false) {
+  openPopup({
+    title: isLowBattery ? "Battery kam hai — Saver check karein" : "Battery Saver & Settings Guide",
+    desc: "Browser security ki wajah se Battery Saver khud band nahi ho sakta. Ye steps check karein:",
+    steps: [
+      "Phone Settings → Battery → Battery Saver / Power Saving mode band karein.",
+      "Settings → Apps → Chrome (ya StudioPlan) → Battery → Unrestricted chunein.",
+      "Settings → Apps → Chrome → Notifications → Allow on rakhein."
+    ],
+    btnText: "Maine check kar liya, Fix karein",
+    onAction: () => { if (!$("fix").disabled) $("fix").click(); },
+    closeText: "Baad mein"
+  });
+}
+$("batteryBtn").onclick = () => showBatteryGuide(false);
+
+/* Main fix flow */
+$("fix").onclick = async () => {
+  const btn = $("fix");
+  btn.disabled = true; btn.textContent = "Theek ho raha hai…"; say("");
+  for (let n = 0; n < 5; n++) mark(n);
+  let step = 0;
+  try {
+    mark(0, "run");
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window))
+      throw fail("Is browser mein notification nahi chalti. Android par Chrome use karein. iPhone par pehle app ko Home Screen par add karein.");
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      openPopup({
+        title: "Notification Allow nahi hui",
+        desc: perm === "denied"
+          ? "Notification block hai. Browser settings mein jakar Allow karein:"
+          : "Notification chalu karne ke liye Allow dabana zaroori hai.",
+        steps: perm === "denied" ? [
+          "Address bar mein link ke baayin taraf wala icon dabayein.",
+          "Permissions → Notifications → Allow chunein.",
+          "Yahan wapas aayein — page khud aage badhega."
+        ] : [],
+        btnText: perm === "denied" ? "Samajh gaya" : "Allow Notification",
+        onAction: perm === "denied" ? null : () => $("fix").click()
+      });
+      throw fail("Notification band hai. Upar popup ke steps follow karke Allow karein.");
+    }
+    mark(0, "ok");
+
+    step = 1; mark(1, "run");
+    const user = await limit(authReady, 15000, "Login check nahi ho paya. Internet check karein.");
+    if (!user) throw fail("Pehle neeche se app kholkar login karein, phir yahan wapas aayein.");
+    mark(1, "ok");
+
+    step = 2; mark(2, "run");
+    await navigator.serviceWorker.register("./sw.js");
+    const reg = await limit(navigator.serviceWorker.ready, 20000, "Background service shuru nahi hui. Page reload karein.");
+    mark(2, "ok");
+
+    step = 3; mark(3, "run");
+    const messaging = firebase.messaging();
+    const opts = { vapidKey: VAPID, serviceWorkerRegistration: reg };
+    const ref = firebase.firestore().collection("users").doc(user.uid).collection("private").doc("push");
+    const saved = JSON.parse(localStorage.getItem("sp_push_saved_v2") || "null");
+    await messaging.deleteToken().catch(() => {});
+    const token = await limit(messaging.getToken(opts), 45000, "Token banne mein der ho rahi hai. Internet check karke dobara dabayein.");
+    if (saved && saved.uid === user.uid && saved.token !== token)
+      await ref.set({ tokens: firebase.firestore.FieldValue.arrayRemove(saved.token) }, { merge: true });
+    await ref.set({ tokens: firebase.firestore.FieldValue.arrayUnion(token), updatedAt: Date.now() }, { merge: true });
+    localStorage.setItem("sp_push_saved_v2", JSON.stringify({ uid: user.uid, token: token }));
+    mark(3, "ok");
+
+    step = 4; mark(4, "run"); say("Test notification bhej rahe hain…");
+    const arrived = new Promise((done) => { gotTest = done; });
+    if (!listening) {
+      listening = true;
+      messaging.onMessage((p) => {
+        const d = (p && p.data) || {};
+        if (d.eventType !== "selftest") return;
+        reg.showNotification(d.title, { body: d.body, icon: "./icon-192.png", tag: "sp-selftest" });
+        gotTest();
+      });
+    }
+    const res = await limit(fetch(PUSH_URL, { method: "POST", body: JSON.stringify({ col: "selftest", idToken: await user.getIdToken(), token: token }) }), 30000, "Server se jawab nahi aaya.");
+    const answer = await res.text();
+    if (answer === "bad request") throw fail("Server ka code purana hai. Admin Apps Script mein New version deploy kare.");
+    if (answer !== "ok") throw fail("Test nahi bhej paya (" + answer.slice(0, 60) + "). Ye screen admin ko bhejein.");
+    await limit(arrived, 30000, "__TIMEOUT_PUSH__");
+    mark(4, "ok");
+    help("");
+    say("Ho gaya! 🎉 Notification chalu hai.");
+  } catch (e) {
+    mark(step, "bad");
+    if (e.message === "__TIMEOUT_PUSH__") {
+      say("Server ne bhej diya, par phone tak nahi pahunchi.");
+      showBatteryGuide(false);
+    } else {
+      say(e.friendly ? e.message : "Dikkat aayi: " + (e.code || e.message) + ". Ye screen admin ko bhejein.");
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = "Dobara Fix karein";
+  }
+};
+
+/* Check battery level hint when browser supports it */
+async function checkBatteryHint() {
+  if (!("getBattery" in navigator)) return;
+  try {
+    const bat = await navigator.getBattery();
+    if (!bat.charging && bat.level <= 0.25) {
+      help(
+        "Battery kam hai (" + Math.round(bat.level * 100) + "%)",
+        ["Battery saver on ho sakta hai, jo notifications rok sakta hai."],
+        true,
+        { text: "Fix guide dekhein", onClick: () => showBatteryGuide(true) }
+      );
+    }
+  } catch (_) {}
+}
+
+/* Auto-detect issues on page load */
+function detect() {
+  const ua = navigator.userAgent;
+  const android = /Android/i.test(ua);
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|; wv\)/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  $("fix").style.display = "block";
+
+  if (inApp) {
+    help("Pehle is page ko " + (ios ? "Safari" : "Chrome") + " mein kholein", ["Instagram ya Facebook ke andar notification chalu nahi ho sakti.", android ? "Neeche wala button dabayein." : "Upar ⋯ menu se Open in browser chunein."]);
+    $("fix").style.display = android ? "block" : "none";
+    if (android) {
+      $("fix").textContent = "Chrome mein kholein";
+      $("fix").onclick = () => { location.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end"; };
+    }
+    return false;
+  }
+  if (ios && !installed) {
+    help("iPhone par ek extra step", ["Safari mein Share button dabayein.", "Add to Home Screen chunein.", "Home Screen wale icon se app kholkar login karein aur Allow karein."]);
+    return true;
+  }
+  if (!navigator.onLine) {
+    help("Internet band hai", ["Wi-Fi ya mobile data on karein."], true);
+    return true;
+  }
+  if ("Notification" in window && Notification.permission === "denied") {
+    help("Notification Block hai", [
+      "Address bar mein link ke baayin taraf wala icon dabayein.",
+      "Permissions → Notifications → Allow chunein.",
+      "Yahan wapas aayein. Page khud aage badhega."
+    ]);
+    mark(0, "bad");
+    if (!popupShownOnce) {
+      popupShownOnce = true;
+      openPopup({
+        title: "Notification Block hai",
+        desc: "Aapke browser mein notifications block hain. In steps se allow karein:",
+        steps: [
+          "Address bar mein link ke baayin taraf wala icon dabayein.",
+          "Permissions → Notifications → Allow chunein.",
+          "Yahan wapas aayein — page khud aage badhega."
+        ],
+        btnText: "Samajh gaya"
+      });
+    }
+    return true;
+  }
+  if ("Notification" in window && Notification.permission === "default") {
+    help(
+      "Notification abhi Allow nahi hai",
+      ["Neeche Allow button dabayein taaki permission popup khul sake."],
+      true,
+      { text: "Allow Notification", onClick: () => $("fix").click() }
+    );
+    mark(0, "warn");
+    if (!popupShownOnce) {
+      popupShownOnce = true;
+      openPopup({
+        title: "Notifications Allow karein",
+        desc: "Message aur call alert paane ke liye abhi Allow button dabayein.",
+        btnText: "Allow Notification",
+        onAction: () => $("fix").click(),
+        closeText: "Baad mein"
+      });
+    }
+    return true;
+  }
+
+  help("");
+  if ("Notification" in window && Notification.permission === "granted") {
+    mark(0, "ok");
+    checkBatteryHint();
+  }
+  return true;
+}
+
+if (detect()) {
+  let was = window.Notification && Notification.permission;
+  const recheck = () => {
+    const now = window.Notification && Notification.permission;
+    const unblocked = was === "denied" && now !== "denied";
+    was = now;
+    detect();
+    if (unblocked && !$("fix").disabled) $("fix").click();
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
+  addEventListener("online", recheck);
+  addEventListener("offline", recheck);
+  if (navigator.permissions) navigator.permissions.query({ name: "notifications" }).then((p) => { p.onchange = recheck; }).catch(() => {});
+}
+</script>
+</body>
+</html>
