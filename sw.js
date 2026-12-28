@@ -1,5 +1,5 @@
-/* StudioPlan + Pulse sw.js (v8, poori file) */
-const CACHE_NAME = "studioplan-pwa-v8";
+/* StudioPlan + Pulse sw.js (v9) */
+const CACHE_NAME = "studioplan-pwa-v9";
 const CORE = ["./", "./index.html", "./messages.html", "./manifest.json", "./icon-192.png", "./badge-96.png", "./favicon-32.png"];
 
 let messaging = null;
@@ -117,12 +117,18 @@ self.addEventListener("notificationclick", (e) => {
 });
 
 /* Notification banana */
-function show(data, n) {
+const MODE_KEY = () => new URL("./__sp_auth_state_mode", self.location.href).href;
+self.addEventListener("message", (e) => {
+  if (!e.data || e.data.type !== "SP_RING_MODE") return;
+  e.waitUntil(caches.open("sp-auth-state").then((c) => c.put(MODE_KEY(), new Response(e.data.mode))));
+});
+
+async function show(data, n) {
   const d = data || {}; n = n || {};
   const type = String(d.eventType || d.type || "general");
-  const isCall = ["call", "dm_call", "group_call", "incoming_call"].includes(type);
+  const isCall = ["call", "dm_call", "group_call", "incoming_call"].includes(type) || !!d.callId;
   const isGroupCall = type === "group_call";
-  const isMsg = !isCall && !!d.chatKey;
+  const isMsg = type === "message" && !!d.chatKey;
   const o = {
     body: String(n.body || d.body || d.message || ""),
     icon: d.icon || "./icon-192.png",
@@ -136,14 +142,26 @@ function show(data, n) {
       groupId: d.groupId || "", isGroupCall
     }
   };
-  /* sound/vibrate phone ki apni setting tay karti hai */
+  const hit = await (await caches.open("sp-auth-state")).match(MODE_KEY());
+  const mode = hit ? await hit.text() : "ring";
+  /* ring mode: sound aur vibration phone ki setting se */
+  if (mode === "silent") o.silent = true;
   if (isCall) {
-    o.vibrate = [450, 200, 450, 200, 450];
+    if (mode !== "silent") o.vibrate = [450, 200, 450, 200, 450];
     o.actions = [{ action: "accept_call", title: "Accept" }, { action: "reject_call", title: "Reject" }];
   } else if (isMsg) {
     o.actions = [{ action: "reply", type: "text", title: "Reply", placeholder: "Type a reply..." }];
   }
-  return self.registration.showNotification(String(n.title || d.title || "StudioPlan"), o);
+  const title = String(n.title || d.title || "StudioPlan");
+  await self.registration.showNotification(title, o);
+  if (!isCall || mode === "silent") return;
+  /* notification hatne tak baar baar alert (lagbhag 30 second) */
+  for (let i = 0; i < 7; i++) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const open = await self.registration.getNotifications({ tag: o.tag });
+    if (!open.some((x) => x.actions && x.actions.some((a) => a.action === "accept_call"))) return;
+    await self.registration.showNotification(title, o);
+  }
 }
 
 if (messaging) messaging.onBackgroundMessage((p) => show(p.data, p.notification));
