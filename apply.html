@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'"><title>Tester Application</title><style>
+:root{--bg:#faf9f5;--s:#fff;--ink:#141413;--line:#e5e3dd;--a:#0f766e;--d:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--s:#181817;--ink:#faf9f5;--line:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:18px}.card{background:var(--s);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+input:not([type=checkbox]){width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--s);color:inherit;font:inherit;margin:6px 0 12px}
+button{width:100%;border:0;border-radius:999px;padding:14px;background:var(--a);color:#fff;font:600 15px inherit;margin:6px 0}button:disabled{opacity:.5}
+.big{font-size:22px;font-weight:800;border:2px solid var(--d);color:var(--d)}.err{color:var(--d);font-weight:700;white-space:pre-line}
+.box{display:block;border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;margin:6px 0 12px;cursor:pointer}
+.box img,.card img{max-width:100%;max-height:170px;border-radius:10px;display:block;margin:8px auto}a{color:var(--a)}.hide{display:none}
+</style></head><body><main><h1>Tester Application Form</h1>
+<div class="card big">NO MONEY. NO PAYMENT. NO SALARY.<br>This is only for people who are interested in testing a new application. Apply only if you are interested.</div>
+<div class="card"><b>Please read before applying</b><ul>
+<li>You must be <b>18 or older</b>.</li><li>This is testing only: no job, no money, and the app may have bugs.</li>
+<li>We collect your name, Gmail, date of birth, face photo and signature, only to verify testers. Only you and the app team can see them.</li>
+<li>Do not upload Aadhaar or any government ID.</li><li>Abuse or fake details can get your account banned.</li>
+<li>To have your data deleted or to ask a question, email <a href="mailto:14m28eco@gmail.com">14m28eco@gmail.com</a>.</li></ul></div>
+<div class="card">
+<label>Full name<input id="name" maxlength="60" autocomplete="name"></label>
+<label>Your Gmail account (the one on this phone)<input id="email" type="email" autocomplete="email"></label>
+<div id="emailErr" class="err"></div>
+<label>Date of birth<input id="dob" type="date"></label>
+<b>Face photo</b><label class="box">Tap to take your photo. Face the camera in good light.<input class="hide" type="file" accept="image/*" capture="user" id="face"><img id="faceV" class="hide" alt=""></label>
+<b>Signature</b><label class="box">Sign on <b>clean white paper</b> with a <b>blue or black pen</b> only. Tap to open the camera.<input class="hide" type="file" accept="image/*" capture="environment" id="sign"><img id="signV" class="hide" alt=""></label>
+<label>Set a form PIN (4 to 6 digits)<input id="pin" type="password" inputmode="numeric" maxlength="6"></label>
+<label><input type="checkbox" id="ok"> My details are true. I know there is no payment, and I agree that the app team can view this form, my photo and my signature.</label>
+<div id="err" class="err"></div><button id="go">Open Application</button></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCQvgAn10p8CZu5x4odpHkdFF_zFwnItlA",authDomain:"gen-lang-client-0554388181.firebaseapp.com",projectId:"gen-lang-client-0554388181",appId:"1:203193137344:web:ce1fdae6534efa40899525"});
+const auth=firebase.auth(),db=firebase.firestore(),$=(i)=>document.getElementById(i);
+const esc=(t)=>String(t).replace(/[&<>"']/g,(c)=>"&#"+c.charCodeAt(0)+";");
+const hash=async(t)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map((b)=>b.toString(16).padStart(2,"0")).join("");
+const pic=(u)=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?u:"";
+const formHtml=(f)=>`<h2>Tester Application ${esc(f.formNo)}</h2><p><b>Name:</b> ${esc(f.name)}<br><b>Email:</b> ${esc(f.email)}<br><b>Date of birth:</b> ${esc(f.dob||"")}<br><b>Date:</b> ${new Date(f.createdAt).toLocaleString()}</p><p><b>Photo</b></p><img src="${pic(f.face)}" width="200"><p><b>Signature</b></p><img src="${pic(f.sign)}" width="280"><p><b>Keep this form with you for as long as you use this application as a member who is testing it.</b></p>`;
+function download(f){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["<!doctype html><meta charset=utf-8>"+formHtml(f)],{type:"text/html"}));a.download=f.formNo+".html";document.body.appendChild(a);a.click();a.remove();}
+const pics={},CDN="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/";
+let faceLib;
+const loadFace=()=>faceLib||(faceLib=new Promise((ok,no)=>{
+ const t=document.createElement("script");t.src=CDN+"dist/face-api.js";
+ t.onload=()=>faceapi.nets.tinyFaceDetector.loadFromUri(CDN+"model").then(ok,no);t.onerror=no;document.head.appendChild(t);
+}).catch(()=>{faceLib=null;throw Error("Face check could not load. Check your internet and take the photo again.");}));
+/* light, sharpness, paper and ink colour */
+function measure(c){
+ const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data,n=w*h,L=new Float32Array(n),hist=new Array(256).fill(0);
+ let sum=0;
+ for(let i=0;i<n;i++){const l=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];L[i]=l;sum+=l;hist[l|0]++;}
+ let paper=255,count=0;while(paper>0&&(count+=hist[paper])<n*.25)paper--;
+ let s1=0,s2=0,m=0;
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,v=4*L[i]-L[i-1]-L[i+1]-L[i-w]-L[i+w];s1+=v;s2+=v*v;m++;}
+ let ink=0,other=0,clean=0;
+ for(let i=0;i<n;i++){
+  if(L[i]>paper*.8){clean++;continue;}
+  if(L[i]>paper*.65)continue;
+  ink++;const r=d[i*4],g=d[i*4+1],b=d[i*4+2],max=Math.max(r,g,b),sat=max-Math.min(r,g,b);
+  const blue=b>r+15&&b>=g-5,black=max<130&&sat<55;
+  if(!blue&&!black)other++;
+ }
+ return{light:sum/n,sharp:s2/m-(s1/m)**2,paper,clean:clean/n,ink:ink/n,other:ink?other/ink:0};
+}
+async function checkFace(c){
+ const q=measure(c);
+ if(q.light<70)throw Error("Low light. Take the photo again in good light.");
+ if(q.light>220)throw Error("Too much light. Avoid direct light on the camera.");
+ await loadFace();
+ const found=await faceapi.detectAllFaces(c,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.55}));
+ if(!found.length)throw Error("Not a face picture. Take a clear photo of your own face.");
+ if(found.length>1)throw Error("More than one face found. Only your face should be in the photo.");
+ const box=found[0].box;
+ if(box.width<c.width*.25)throw Error("Your face is too small. Move closer to the camera.");
+ if(q.sharp<25)throw Error("Picture is not clear. Hold the phone still and try again.");
+}
+async function checkSign(c){
+ const q=measure(c);
+ if(q.paper<120)throw Error("Low light or dark picture. Use white paper in good light.");
+ if(q.clean<.7)throw Error("Sign on clean white paper only. Fill the picture with the paper.");
+ if(q.ink<.003)throw Error("No signature found. Sign on paper with a blue or black pen.");
+ if(q.ink>.2)throw Error("This is not a signature picture. Show only your signature on white paper.");
+ if(q.other>.25)throw Error("Only blue or black ink is accepted.");
+ if(q.sharp<40)throw Error("Signature is not clear. Hold the phone still and try again.");
+}
+for(const k of ["face","sign"]){
+ const msg=document.createElement("div");msg.id=k+"Msg";msg.className="err";$(k).closest("label").after(msg);
+ $(k).onchange=async()=>{
+  const file=$(k).files[0];$(k).value="";
+  if(!file)return;
+  delete pics[k];msg.style.color="";msg.textContent="Checking the picture...";
+  try{
+   const bmp=await createImageBitmap(file);
+   if(Math.min(bmp.width,bmp.height)<300)throw Error("Picture is too small. Take it again.");
+   const z=Math.min(1,600/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+   c.width=Math.round(bmp.width*z);c.height=Math.round(bmp.height*z);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+   $(k+"V").src=c.toDataURL("image/jpeg",0.8);$(k+"V").classList.remove("hide");
+   await(k==="face"?checkFace:checkSign)(c);
+   pics[k]=$(k+"V").src;msg.style.color="var(--a)";msg.textContent=k==="face"?"Face photo accepted.":"Signature accepted.";
+  }catch(e){msg.textContent=e.message||"Could not read this picture. Try again.";}
+ };
+}
+let ready=false;auth.onAuthStateChanged(()=>ready=true);
+$("go").onclick=async()=>{
+ const name=$("name").value.trim(),email=$("email").value.trim().toLowerCase(),pin=$("pin").value;
+ $("err").textContent=$("emailErr").textContent="";
+ const dob=$("dob").value,[y,m,d]=dob.split("-").map(Number);
+ if(!dob||y<1900||new Date(y+18,m-1,d)>new Date()){$("err").textContent="You must enter your date of birth and be 18 or older.";return;}
+ const bad=!ready?"Please wait a moment.":!/^[\p{L}\p{M} .'-]{3,60}$/u.test(name)?"Enter your real full name (letters only).":!/^[a-z0-9._+-]+@gmail\.com$/.test(email)?"Enter a valid Gmail address.":!pics.face?"Add your face photo.":!pics.sign?"Add your signature.":!/^\d{4,6}$/.test(pin)?"PIN must be 4 to 6 digits.":!$("ok").checked?"Please tick the agreement box.":"";
+ if(bad){$("err").textContent=bad;return;}
+ $("go").disabled=true;
+ try{
+  let user=auth.currentUser;
+  if(!user||String(user.email).toLowerCase()!==email){
+   const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({login_hint:email});
+   user=(await auth.signInWithPopup(p)).user;
+  }
+  if(String(user.email).toLowerCase()!==email){
+   await auth.signOut();
+   $("emailErr").textContent="Incorrect email account. Check your email.";
+   $("email").scrollIntoView({behavior:"smooth",block:"center"});$("go").disabled=false;return;
+  }
+  const ref=db.collection("applications").doc(user.uid);
+  let f=(await ref.get()).data();
+  if(!f){
+   const no="SP-"+[...crypto.getRandomValues(new Uint8Array(5))].map((b)=>b.toString(36).padStart(2,"0")).join("").toUpperCase();
+   f={uid:user.uid,formNo:no,name,dob,email:user.email,face:pics.face,sign:pics.sign,pinHash:await hash(no+pin),createdAt:Date.now()};
+   const batch=db.batch();batch.set(ref,f);batch.set(db.collection("testers").doc(user.uid),{since:f.createdAt});await batch.commit();
+  }
+  download(f);
+  $("err").textContent="Done. Your form number is "+f.formNo+". Opening the application...";
+  setTimeout(()=>location.href="./index.html",2500);
+ }catch(e){$("err").textContent="Could not continue: "+(e.code||e.message);$("go").disabled=false;}
+};
+</script></body></html>
