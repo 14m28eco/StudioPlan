@@ -1,0 +1,39 @@
+// Do NOT replace your current rules. Paste these INSIDE: match /databases/{database}/documents { ... }
+function spTeam() {
+  return request.auth != null && request.auth.token.email == "14m28eco@gmail.com" && request.auth.token.email_verified == true;
+}
+match /applications/{uid} {
+  allow get: if request.auth != null && (request.auth.uid == uid || spTeam());
+  allow list: if request.auth != null && (resource.data.uid == request.auth.uid || spTeam());
+  allow create: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(["uid","formNo","name","dob","email","face","sign","pinHash","createdAt"])
+    && request.resource.data.uid == uid
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.name.size() <= 60
+    && request.resource.data.dob.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+    && timestamp.date(int(request.resource.data.dob[0:4]) + 18, int(request.resource.data.dob[5:7]), int(request.resource.data.dob[8:10])) <= request.time
+    && request.resource.data.face.matches("data:image/jpeg;base64,.*") && request.resource.data.face.size() < 300000
+    && request.resource.data.sign.matches("data:image/jpeg;base64,.*") && request.resource.data.sign.size() < 300000;
+  allow update: if false;
+  allow delete: if spTeam();
+}
+match /testers/{uid} {
+  allow read: if request.auth != null;
+  allow create: if request.auth != null && request.auth.uid == uid
+    && existsAfter(/databases/$(database)/documents/applications/$(uid));
+  allow delete: if spTeam();
+}
+match /reports/{rid} {
+  allow create: if request.auth != null
+    && request.resource.data.reporterUid == request.auth.uid
+    && request.resource.data.targetUid != request.auth.uid
+    && rid == request.resource.data.targetUid + "_" + request.auth.uid
+    && request.resource.data.text.size() >= 10 && request.resource.data.text.size() <= 1000
+    && request.resource.data.shot.size() < 400000;
+  allow read, delete: if spTeam();
+  allow update: if false;
+}
+match /bans/{uid} {
+  allow get: if request.auth != null && (request.auth.uid == uid || spTeam());
+  allow list, write: if spTeam();
+}
