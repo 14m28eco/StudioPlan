@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Updates | StudioPlan</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./site.css?v=3">
+<main>
+<header><img src="./icon-192.png" alt="">StudioPlan<a class="open" href="./index.html">Open website</a></header>
+<nav><a href="./all-guides.html">← All Guides</a></nav>
+<h1>What’s new</h1>
+<p class="sub">Recent changes first, then a tour of every main feature.</p>
+<ul class="line" id="list"></ul>
+<p class="sub" id="status">Loading the latest changes…</p>
+<h1>Features</h1>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="g" d="M90 12h120v68H90zM90 30h120"/><path class="a" d="M108 46h50M108 62h74"/><path class="b" d="M176 46l8 7 14-15"/></svg><h2>Planning and HTML audit</h2><p>StudioPlan is where you plan a website and check its HTML. Keep your ideas and tasks in one workspace, invite people to join, and get reminders.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M70 20h90v36H96l-14 12V56H70z"/><path class="b g" d="M150 38h80v32h-12v12l-14-12h-54z"/></svg><h2>Direct chat</h2><p>Pulse is the chat inside StudioPlan. Add a friend and talk one to one. One tick means sent and two ticks mean delivered.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><g class="a"><circle cx="150" cy="30" r="12"/><path d="M128 74q0-24 22-24t22 24"/></g></svg><h2>Groups and roles</h2><p>Groups can be public or private. Owners decide who may add people, edit group details or change settings.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M110 24q10 34 56 46l14-16-18-10-8 8q-16-8-24-24l8-8-10-18z"/><path class="b g" d="M176 20q18 8 24 28"/></svg><h2>Voice calls</h2><p>Accept or reject a call from the notification. While you chat with someone else, a new call appears as a small popup.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M100 46q50-44 100 0-50 44-100 0z"/><circle class="a" cx="150" cy="46" r="11"/></svg><h2>View-once photos and videos</h2><p>Send a photo or short video that can be opened one time. A website cannot block screenshots, so share with care.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M150 14c-22 0-34 16-32 32 2 14 18 32 32 34 14-2 30-20 32-34 2-16-10-32-32-32z"/></svg><h2>Alien mode</h2><p>A private mode for personal chats. Messages disappear after they are read.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M90 34v24M110 20v52M130 36v20M150 14v64"/><path class="b g" d="M170 30v32M190 40v12M210 22v48"/></svg><h2>Voice messages to text</h2><p>Read a voice message when you cannot play it. It uses the API set in StudioPlan, which must support audio.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M128 62h44l-6-8V40a16 16 0 0 0-32 0v14zM143 70q7 8 14 0"/></svg><h2>Notifications</h2><p>Get message and call alerts, and reply from the notification on Android. Battery saving on your phone can delay them.</p></section>
+<section><svg class="art" viewBox="0 0 300 92" aria-hidden="true"><path class="a" d="M150 12l40 14v22q-6 24-40 34-34-10-40-34V26z"/><path class="b" d="M134 46l12 12 22-24"/></svg><h2>Safety and support</h2><p>Report a user, ask for help, or ask to delete your tester data from the app.</p></section>
+<p class="sub"><a href="./help.html">Help</a> · <a href="./privacy.html">Privacy</a></p>
+</main>
+<script>
+// GitHub ke commits se list apne aap banti hai. Agar repo alag ho to yahan "owner/repo" likhein.
+const REPO = location.hostname.split(".")[0] + "/" + (location.pathname.split("/").length > 2 ? location.pathname.split("/")[1] : location.hostname);
+const NAMES = {"index.html":"Main app","messages.html":"Chat","sw.js":"Notifications","apply.html":"Tester form","forms.html":"Form history","report.html":"Report page","admin.html":"Team panel","help.html":"Help","privacy.html":"Privacy","delete.html":"Data deletion","update.html":"Updates page"};
+const API = "https://api.github.com/repos/" + REPO + "/commits";
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const get = async (url) => { const r = await fetch(url); if (!r.ok) throw Error(r.status); return r.json(); };
+const TAGS = { added: ["New", "#16a34a"], modified: ["Updated", "#0f766e"], removed: ["Removed", "#dc2626"] };
+function el(tag, text, css) { const e = document.createElement(tag); if (text) e.textContent = text; if (css) e.style.cssText = css; return e; }
+function draw(items) {
+  const list = document.getElementById("list");
+  list.textContent = "";
+  items.forEach((x, i) => {
+    const li = el("li"), top = el("div");
+    top.appendChild(el("small", new Date(x.date).toLocaleString("en-IN", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" })));
+    const chip = (t, c) => top.appendChild(el("span", t, "display:inline-block;margin-left:6px;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;background:" + c));
+    if (i === 0) chip("Latest", "#2563eb");
+    if (x.important) { chip("Important", "#b45309"); li.style.cssText = "background:rgba(234,179,8,.14);border-radius:12px;padding:10px"; }
+    li.append(top, el("div", x.title, "font-weight:800;font-size:17px;margin:4px 0"));
+    x.changes.forEach(([status, name]) => {
+      const row = el("div"), [label, color] = TAGS[status] || TAGS.modified;
+      row.append(el("b", label + ": ", "color:" + color), document.createTextNode(name));
+      li.appendChild(row);
+    });
+    list.appendChild(li);
+  });
+  document.getElementById("status").textContent = items.length ? "" : "No changes yet.";
+}
+async function load() {
+  const old = read("sp_updates2");
+  if (old) draw(old.items);
+  if (old && Date.now() - old.at < 600000) return;
+  try {
+    const commits = await get(API + "?per_page=12"), items = [];
+    for (const c of commits) {
+      let changes = read("sp_f_" + c.sha);
+      if (!changes) {
+        changes = (await get(API + "/" + c.sha)).files.map((f) => [f.status === "added" || f.status === "removed" ? f.status : "modified", NAMES[f.filename] || f.filename]);
+        save("sp_f_" + c.sha, changes);
+      }
+      let title = c.commit.message.split("\n")[0].trim();
+      // "!" se shuru ya security/fix/removed wala message = Important
+      const important = /^!|important|security|fix|removed/i.test(title) || changes.some((x) => x[0] === "removed");
+      title = title.replace(/^!\s*/, "");
+      if (/^(add files via upload|update |create |delete |rename )/i.test(title)) {
+        title = changes.every((x) => x[0] === "added") ? "New additions" : changes.every((x) => x[0] === "removed") ? "Removed items" : "Improvements";
+      }
+      items.push({ date: c.commit.author.date, title, important, changes });
+    }
+    draw(items);
+    save("sp_updates2", { at: Date.now(), items });
+  } catch (e) {
+    if (!old) document.getElementById("status").textContent = "Latest changes could not be loaded. Please try again later.";
+  }
+}
+load();
+</script>
+</html>
