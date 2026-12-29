@@ -409,10 +409,56 @@ function drawDelete(c,r,x){
     }catch(e){fail(e);}
   };
 }
+const TOOLS={
+  "Forgot form PIN":["Check all proof below, then approve the new PIN"],
+  "Account banned (appeal)":["Check the selfie against the form","Read the reports before unbanning"],
+  "Cannot log in":["Use the same Gmail as the tester form","Log out, reopen and sign in again"],
+  "Change my mobile number":["Verify first, then change it in the Firebase Console"],
+  "Delete or correct my data":["Verify first, then use Delete requests"],
+  "Tester form problem":["Check the date of birth against the form"],
+  "Notifications":["Run the notification fix page","Allow notifications and turn off battery saving"],
+  "Calls":["Turn on Pop on screen","Both people should reopen the app"],
+  "Ringtone or sound":["Check silent mode and Sound mode in the menu"],
+  "Messages not sending":["Check the internet on both phones"],
+  "Voice to text":["The API key and model must support audio"],
+  "Profile photo":["Press Save and wait, then reopen the other phone"],
+  "Camera or mic":["Allow camera and microphone in Settings"],
+  "Community":["Only testers can enter; check the tester badge"],
+  "Install or update":["Close the app fully and open it twice while online"],
+  "Report or block problem":["Ask for the other account email"],
+  "Something else":["Ask for more details and a screenshot"]};
+const PIC=(u)=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u||"")?u:"";
+/* form se milaan: DOB, mobile, selfie */
+async function verifyBox(c,r,x){
+  const box=document.createElement("div");c.appendChild(box);
+  if(PIC(x.shot))box.innerHTML=`<p><b>Screenshot</b></p><img src="${PIC(x.shot)}" style="max-width:100%">`;
+  if(!(x.dob||x.phone||x.selfie))return;
+  const v=document.createElement("div");box.appendChild(v);v.textContent="Checking against the tester form...";
+  try{
+    const ref=db.collection("applications").doc(r.id),f=(await ref.get()).data();
+    if(!f){v.textContent="No tester form for this account. Do not approve.";return;}
+    const rows=[];let ok=f.email===x.email;
+    const check=(label,sent,real)=>{if(!sent)return;const same=sent===real;ok=ok&&same;rows.push(`<div style="color:${same?"#16a34a":"#dc2626"}">${label}: ${same?"matches":"DOES NOT MATCH"}</div>`);};
+    check("Date of birth",x.dob,f.dob);check("Mobile number",x.phone,f.phone);
+    v.innerHTML="<b>Verification</b>"+rows.join("")+(x.selfie?`<div style="display:flex;gap:8px"><figure style="margin:0;flex:1">Form<img src="${PIC(f.face)}" style="width:100%"></figure><figure style="margin:0;flex:1">Now<img src="${PIC(x.selfie)}" style="width:100%"></figure></div><label><input type="checkbox"> I compared both photos and it is the same person</label>`:"");
+    if(!x.pinHash)return;
+    const b=document.createElement("button");b.textContent="Approve new PIN";v.appendChild(b);
+    b.onclick=async()=>{
+      const tick=v.querySelector("input");
+      if(!ok||!tick||!tick.checked)return alert("Not approved. Details must match and you must confirm the photo.");
+      try{await ref.update({pinHash:x.pinHash});b.disabled=true;b.textContent="PIN changed. Now reply to the user.";}catch(e){fail(e);}
+    };
+  }catch(e){v.textContent="Could not check: "+(e.code||e.message);}
+}
 function drawHelp(c,r,x){
-  c.innerHTML=`<b>${esc(x.email)}</b><p style="white-space:pre-wrap">${esc(x.text)}</p><small>${esc(x.device||"")} - ${new Date(x.at).toLocaleString()}</small><button class="btn-ghost">Reply by email</button><button>Mark solved</button>`;
+  c.innerHTML=`<b>${esc(x.email)}</b><p style="white-space:pre-wrap">${esc(x.text)}</p><small>${new Date(x.at).toLocaleString()}</small><button class="btn-ghost">Reply by email</button><button>Mark solved</button>`;
   const [reply,done]=c.querySelectorAll("button");
-  reply.onclick=()=>location.href="mailto:"+encodeURIComponent(x.email)+"?subject="+encodeURIComponent("Your help request");
+  const k=(x.text.match(/^\[([^\]]+)\]/)||[])[1],steps=TOOLS[k]||TOOLS.Other;
+  const tools=document.createElement("div");
+  tools.innerHTML="<b>Suggested steps</b>"+steps.map((s)=>`<label style="display:block"><input type="checkbox" checked> ${esc(s)}</label>`).join("");
+  c.insertBefore(tools,reply);
+  verifyBox(c,r,x);
+  reply.onclick=()=>location.href="mailto:"+encodeURIComponent(x.email)+"?subject="+encodeURIComponent("Your help request")+"&body="+encodeURIComponent("Please try these steps:\n"+[...tools.querySelectorAll("label")].filter((l)=>l.firstChild.checked).map((l)=>"- "+l.textContent.trim()).join("\n"));
   done.onclick=()=>{if(confirm("Remove this message as solved?"))r.ref.delete().catch(fail);};
 }
 function listen(){
