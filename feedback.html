@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>Tester Community | StudioPlan</title>
+<link rel="icon" href="./icon-192.png"><link rel="manifest" href="./community.webmanifest"><style>
+:root{--bg:#faf9f5;--s:#fff;--ink:#141413;--mute:#6b6a65;--line:#e8e6df;--a:#0f766e;--soft:#e6f2f0}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--s:#1a1a19;--ink:#faf9f5;--mute:#a3a29c;--line:#30302e;--soft:#12302c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--s);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;display:flex;gap:12px;align-items:center}
+header img{width:40px;height:40px;border-radius:10px}header b{display:block;font-size:17px}small{color:var(--mute)}
+main{max-width:600px;margin:auto;padding:14px 14px 40px}.card{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;margin:5px 0}
+button{border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--s);color:inherit;font:600 13px inherit;margin:4px 4px 0 0}
+.main,.on{background:var(--a);border-color:var(--a);color:#fff}.wide{width:100%;padding:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tag{background:var(--soft);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:6px}
+.card img{max-width:100%;border-radius:12px;margin-top:8px}.reply{border-left:3px solid var(--line);padding-left:10px;margin:8px 0}.star{font-size:26px;border:0;background:none;padding:0 4px;color:var(--mute)}.star.lit{color:#eab308}.hide{display:none!important}.err{color:#dc2626;font-weight:600}a{color:var(--a)}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:11px}#log{height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.m{align-self:flex-start;max-width:85%;background:var(--s);border:1px solid var(--line);border-radius:14px;padding:8px 11px;overflow-wrap:anywhere;white-space:pre-wrap}.m.me{align-self:flex-end;background:var(--soft)}.m img{max-width:100%;border-radius:10px;display:block}.m audio{max-width:100%;display:block}.bar{display:flex;gap:6px;align-items:center}.bar input[type=text]{flex:1;min-width:0}
+#pFeed select{width:auto;margin:0;padding:7px 10px;border-radius:99px;font-size:13px}
+.compose{padding:12px 0;border-bottom:1px solid var(--line)}.compose textarea{border:0;background:none;padding:6px 0;resize:none}.row{display:flex;gap:8px;align-items:center}.row .main{margin:0 0 0 auto;padding:9px 20px}
+.chips{padding:10px 0}.chips button{flex:none;margin:0}
+.post{display:flex;gap:11px;padding:14px 0;border-bottom:1px solid var(--line)}.av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--a);display:grid;place-items:center;font-weight:700}
+.body{flex:1;min-width:0;overflow-wrap:anywhere}.body p{margin:2px 0 6px;white-space:pre-wrap}.body>img{max-width:100%;border-radius:14px;border:1px solid var(--line)}
+.act{display:flex;gap:4px;margin-left:-8px}.act button{border:0;background:none;color:var(--mute);display:flex;gap:5px;align-items:center;padding:8px;margin:0}.act .v.on{color:#e0245e}.act .v.on svg{fill:currentColor}
+.act svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#lines{display:flex;gap:6px;position:sticky;top:64px;z-index:2;background:var(--bg);padding:6px 0}#lines button{flex:1;height:18px;margin:0;padding:0;border:0;background:linear-gradient(var(--line),var(--line)) center/100% 3px no-repeat}#lines button.on{background-image:linear-gradient(var(--a),var(--a))}#short{margin-left:auto;color:#c99a1e;font:800 20px Georgia,serif;letter-spacing:2px}.cm{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.cm>div{flex:1}.cm button{border:0;background:none;color:var(--mute);padding:2px 6px;margin:0}.cm .cl.on{color:#e0245e}
+</style></head><body>
+<style>.st{display:flex;justify-content:center;gap:6px;margin:8px 0}.st button{border:0;background:none;padding:2px;margin:0}.st svg{width:44px;height:44px;fill:var(--soft);stroke:var(--a);stroke-width:1.6;stroke-linejoin:round;transition:transform .2s}.st .on svg{fill:var(--a);transform:scale(1.12) rotate(-8deg)}.st .on svg .e{fill:#fff;stroke:none}.st .e{fill:var(--a);stroke:none}.st .m{fill:none;stroke:var(--a)}.st .on .m{stroke:#fff}#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:20}#sheet div{background:var(--s);width:100%;border-radius:22px 22px 0 0;padding:14px;max-height:70vh;overflow:auto}#sheet button{width:100%;margin:5px 0;padding:13px}.mini{color:var(--a);letter-spacing:2px}</style><header><img src="./community-192.png" alt=""><div><b>Feedback</b><small>Tell us about the app</small></div></header>
+<main><div id="gate" class="card">Checking your access...</div><button id="in" class="main wide hide">Sign in with Google</button>
+<div id="app" class="hide"><div class="card"><div class="st" id="stars"></div><button id="pick" class="wide">Choose a topic ▾</button>
+<textarea id="text" rows="4" maxlength="500" placeholder="What did you like? What should be better?"></textarea><button type="button" id="add">Add screenshot</button><input id="shot" type="file" accept="image/*" class="hide"><div id="err" class="err"></div><button id="send" class="main wide">Send feedback</button></div>
+<small id="avg"></small><div id="feed"></div></div></main><div id="sheet" class="hide"><div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCQvgAn10p8CZu5x4odpHkdFF_zFwnItlA",authDomain:"gen-lang-client-0554388181.firebaseapp.com",projectId:"gen-lang-client-0554388181",appId:"1:203193137344:web:ce1fdae6534efa40899525"});
+const auth=firebase.auth(),db=firebase.firestore(),$=(i)=>document.getElementById(i);
+const esc=(t)=>String(t).replace(/[&<>"']/g,(c)=>"&#"+c.charCodeAt(0)+";");
+const hash=async(t)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map((b)=>b.toString(16).padStart(2,"0")).join("");
+const pic=(u)=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?u:"";
+const formHtml=(f)=>`<h2>Tester Application ${esc(f.formNo)}</h2><p><b>Name:</b> ${esc(f.name)}<br><b>Email:</b> ${esc(f.email)}<br><b>Date of birth:</b> ${esc(f.dob||"")}<br><b>Phone:</b> ${esc(f.phone||"-")}<br><b>City:</b> ${esc(f.city||"-")}<br><b>Device:</b> ${esc(f.device||"-")}<br><b>Why testing:</b> ${esc(f.reason||"-")}<br><b>Date:</b> ${new Date(f.createdAt).toLocaleString()}</p><p><b>Photo</b></p><img src="${pic(f.face)}" width="200"><p><b>Signature</b></p><img src="${pic(f.sign)}" width="280"><p><b>Keep this form with you for as long as you use this application as a member who is testing it.</b></p>`;
+function download(f){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["<!doctype html><meta charset=utf-8>"+formHtml(f)],{type:"text/html"}));a.download=f.formNo+".html";document.body.appendChild(a);a.click();a.remove();}
+const TEAM="14m28eco@gmail.com",{FieldValue}=firebase.firestore;let me,team,posts=[],filter="All",stops=[];const open_=new Set();
+const col=()=>db.collection("community"),fail=(e)=>$("err").textContent=e.code||e.message;
+const name=()=>me.displayName||me.email.split("@")[0];
+let rating=0,topic="";
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5c.8 0 1.3 1.2 2.6 4.2 4.6.4 6.6.7 6.9 1.500.3.9-1.2 2.1-4.2 4.8.9 4.400 1.4 6.500.6 7.100-.8.600-2.400-.4-5.900-2.400-3.500 2-5.100 3-5.900 2.400-.8-.6-.3-2.700.6-7.100-3-2.700-4.500-3.900-4.200-4.800.3-.8 2.300-1.100 6.900-1.500 1.300-3 1.800-4.200 2.600-4.200z"/><circle class="e" cx="9.6" cy="11.500" r="1"/><circle class="e" cx="14.4" cy="11.500" r="1"/><path class="m" d="M10 14q2 1.6 4 0"/></svg>';
+for(let i=1;i<=5;i++){const b=document.createElement("button");b.innerHTML=STAR;b.ariaLabel=i+" stars";b.onclick=()=>{rating=i;[...$("stars").children].forEach((x,j)=>x.classList.toggle("on",j<i));};$("stars").appendChild(b);}
+["App design","Chat and messages","Calls","Notifications","Speed","New feature idea","Problem or bug","Something else"].forEach((t)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{topic=t;$("pick").textContent=t+" ▾";$("sheet").classList.add("hide");};$("sheet").firstChild.appendChild(b);});
+$("pick").onclick=()=>$("sheet").classList.remove("hide");$("sheet").onclick=(e)=>{if(e.target===$("sheet"))$("sheet").classList.add("hide");};
+$("add").onclick=()=>$("shot").click();$("shot").onchange=()=>$("add").textContent=$("shot").files[0]?"Screenshot added":"Add screenshot";
+function show(list){
+ const r=list.filter((p)=>p.stars);$("avg").textContent=r.length?"Average "+(r.reduce((a,p)=>a+p.stars,0)/r.length).toFixed(1)+" out of 5 from "+r.length+" feedback":"No feedback yet.";
+ $("feed").innerHTML="";
+ list.forEach((p)=>{const d=document.createElement("div"),v=p.votes||[],mine=v.includes(me.uid);d.className="card";
+  d.innerHTML=`<b>${esc(p.name)}</b><span data-uid="${esc(p.uid)}"></span> <span class="mini">${"★".repeat(Number(p.stars)||0)}</span><br><span class="tag">${esc(p.title||"")}</span><p style="white-space:pre-wrap">${esc(p.text)}</p>${pic(p.shot)?`<img src="${pic(p.shot)}" alt="">`:""}<div><button class="v ${mine?"on":""}">♥ ${v.length||""}</button>${team||p.uid===me.uid?'<button class="x">Delete</button>':""}</div>`;
+  const ref=col().doc(p.id);d.querySelector(".v").onclick=()=>ref.update({votes:FieldValue[mine?"arrayRemove":"arrayUnion"](me.uid)}).catch(fail);
+  const x=d.querySelector(".x");if(x)x.onclick=()=>{if(confirm("Delete this feedback?"))ref.delete().catch(fail);};
+  $("feed").appendChild(d);});
+}
+const lockOut=(t)=>{$("app").classList.add("hide");$("gate").classList.remove("hide");$("gate").innerHTML=t;};
+$("in").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch((e)=>lockOut(esc(e.code)));
+let stop;auth.onAuthStateChanged(async(u)=>{
+ me=u;if(stop)stop();$("in").classList.toggle("hide",!!u);
+ if(!u)return lockOut("Sign in to give feedback.");
+ team=u.email===TEAM&&u.emailVerified;
+ $("gate").classList.add("hide");$("app").classList.remove("hide");
+ stop=col().where("type","==","Feedback").limit(100).onSnapshot((s)=>show(s.docs.map((d)=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at)),(e)=>lockOut(esc(e.code)));
+});
+$("send").onclick=async()=>{
+ const text=$("text").value.trim(),file=$("shot").files[0];
+ const bad=!rating?"Tap the stars first.":!topic?"Choose a topic.":text.length<5?"Write a few words.":"";$("err").textContent=bad;if(bad)return;
+ $("send").disabled=true;
+ try{let shot="";if(file){const b=await createImageBitmap(file),k=Math.min(1,800/Math.max(b.width,b.height)),cv=document.createElement("canvas");cv.width=b.width*k;cv.height=b.height*k;cv.getContext("2d").drawImage(b,0,0,cv.width,cv.height);shot=cv.toDataURL("image/jpeg",.7);}
+  const ref=await col().add({uid:me.uid,name:name(),type:"Feedback",title:topic,stars:rating,text,shot,votes:[],replies:[],at:Date.now()});
+  $("text").value=$("shot").value="";$("add").textContent="Add screenshot";$("err").textContent="Thank you. Feedback sent.";
+  fetch("https://script.google.com/macros/s/AKfycbzl45BIq_UkfXXPdZNaUmICzJbsgHu-YdSyMJ8gNtk9rEQ7OzNugGTeGa-PnnU91F9z/exec",{method:"POST",mode:"no-cors",body:JSON.stringify({idToken:await me.getIdToken(),col:"community",id:ref.id})}).catch(()=>{});
+ }catch(e){fail(e);}
+ $("send").disabled=false;
+};
+</script><script src="./badges.js"></script>
+<script>
+/* form wala PIN: page khulne par, aur 1 minute se zyada bahar rehne par */
+(function(){
+ let form=null,left=0;
+ const box=document.createElement("div");
+ box.style.cssText="position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center";
+ box.innerHTML='<img src="./community-192.png" width="72" height="72" alt="" style="border-radius:18px"><h2 style="margin:0">Feedback locked</h2><input type="password" inputmode="numeric" maxlength="6" placeholder="Enter your form PIN" autocomplete="off" style="max-width:260px;text-align:center"><div class="err"></div><button style="max-width:260px">Unlock</button><a href="./help.html">Forgot PIN?</a>';
+ document.body.appendChild(box);
+ const input=box.querySelector("input"),msg=box.querySelector(".err"),btn=box.querySelector("button");
+ const cover=(on)=>{box.style.display=on?"flex":"none";document.querySelectorAll("header,main,nav").forEach((e)=>e.inert=on);input.value="";};
+ const read=()=>{try{return JSON.parse(localStorage.getItem("sp_pin_wait"))||{n:0,until:0};}catch(e){return{n:0,until:0};}};
+ const write=(v)=>{try{localStorage.setItem("sp_pin_wait",JSON.stringify(v));}catch(e){}};
+ async function load(u){const f=(await db.collection("applications").doc(u.uid).get()).data();if(u===auth.currentUser)form=f||null;return form;}
+ auth.onAuthStateChanged(async(u)=>{
+  form=null;msg.textContent="";
+  if(!u)return cover(false);
+  cover(true);
+  try{if(!(await load(u)))cover(false);}catch(e){msg.textContent="Could not check the PIN. Reopen the page when online.";}
+ });
+ btn.onclick=async()=>{
+  const w=read();
+  if(Date.now()<w.until)return msg.textContent="Too many wrong tries. Wait one minute.";
+  try{
+   await load(auth.currentUser);
+   if(!form||await hash(form.formNo+input.value)===form.pinHash){write({n:0,until:0});msg.textContent="";return cover(false);}
+  }catch(e){return msg.textContent="Could not check the PIN. Check your internet.";}
+  const n=w.n+1;write(n>=5?{n:0,until:Date.now()+60000}:{n,until:0});
+  input.value="";msg.textContent=n>=5?"Too many wrong tries. Wait one minute.":"Wrong PIN. "+(5-n)+" tries left.";
+ };
+ input.onkeydown=(e)=>{if(e.key==="Enter")btn.onclick();};
+ document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)left=Date.now();
+  else if(form&&left&&Date.now()-left>60000)cover(true);
+ });
+})();
+</script>
+</body></html>
