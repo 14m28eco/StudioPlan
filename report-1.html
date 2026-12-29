@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'"><title>Report a User</title><style>
+:root{--bg:#faf9f5;--s:#fff;--ink:#141413;--line:#e5e3dd;--a:#0f766e;--d:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--s:#181817;--ink:#faf9f5;--line:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:18px}.card{background:var(--s);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+input:not([type=checkbox]){width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--s);color:inherit;font:inherit;margin:6px 0 12px}
+button{width:100%;border:0;border-radius:999px;padding:14px;background:var(--a);color:#fff;font:600 15px inherit;margin:6px 0}button:disabled{opacity:.5}
+.big{font-size:22px;font-weight:800;border:2px solid var(--d);color:var(--d)}.err{color:var(--d);font-weight:700;white-space:pre-line}
+.box{display:block;border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;margin:6px 0 12px;cursor:pointer}
+.box img,.card img{max-width:100%;max-height:170px;border-radius:10px;display:block;margin:8px auto}a{color:var(--a)}.hide{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips button,.sec{background:var(--s);color:var(--ink);border:1px solid var(--line)}.chips button{width:auto;padding:8px 14px;margin:0}.chips .on{background:var(--a);color:#fff}textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--s);color:inherit;margin:6px 0}small{opacity:.7}.shots{display:flex;gap:8px;flex-wrap:wrap}.shots div{position:relative}.shots img{height:90px}.shots button{position:absolute;top:0;right:0;width:26px;padding:2px;margin:0;background:var(--d)}.av{width:48px;height:48px;border-radius:50%;object-fit:cover;margin:0 10px 0 0!important}.who{display:flex;align-items:center}</style></head><body><main><h1>Report a User</h1>
+<div id="net" class="err"></div><button id="in" class="hide">Sign in with Google</button>
+<div id="form" class="hide">
+<div class="card"><b>1. Who are you reporting?</b><select id="recent"><option value="">Pick from your chats</option></select>
+<input id="who" type="email" placeholder="Or type their Gmail" autocomplete="off"><div id="found"></div></div>
+<div class="card"><b>2. What kind of problem?</b><div class="chips" id="cats"></div></div>
+<div class="card"><b>3. Describe what happened</b><textarea id="text" rows="6" maxlength="900" placeholder="What happened, when, and where (chat, group or call)?"></textarea><small id="count"></small></div>
+<div class="card"><b>4. Screenshots (optional, up to 3)</b><label class="box">Tap to add pictures<input class="hide" type="file" accept="image/*" multiple id="shot"></label><div class="shots" id="shots"></div></div>
+<div id="err" class="err"></div><button id="go">Review report</button><button id="clear" class="sec">Clear form</button></div>
+<div id="review" class="card hide"></div>
+<div id="mine" class="card hide"></div>
+<div class="card"><small>If someone is in immediate danger, contact local emergency services (112 in India). False reports can get your own account banned. Team: <a href="mailto:14m28eco@gmail.com">14m28eco@gmail.com</a></small></div>
+<p><a href="./messages.html">Back to chats</a></p></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCQvgAn10p8CZu5x4odpHkdFF_zFwnItlA",authDomain:"gen-lang-client-0554388181.firebaseapp.com",projectId:"gen-lang-client-0554388181",appId:"1:203193137344:web:ce1fdae6534efa40899525"});
+const auth=firebase.auth(),db=firebase.firestore(),$=(i)=>document.getElementById(i);
+const esc=(t)=>String(t).replace(/[&<>"']/g,(c)=>"&#"+c.charCodeAt(0)+";");
+const hash=async(t)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map((b)=>b.toString(16).padStart(2,"0")).join("");
+const pic=(u)=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?u:"";
+const formHtml=(f)=>`<h2>Tester Application ${esc(f.formNo)}</h2><p><b>Name:</b> ${esc(f.name)}<br><b>Email:</b> ${esc(f.email)}<br><b>Date of birth:</b> ${esc(f.dob||"")}<br><b>Date:</b> ${new Date(f.createdAt).toLocaleString()}</p><p><b>Photo</b></p><img src="${pic(f.face)}" width="200"><p><b>Signature</b></p><img src="${pic(f.sign)}" width="280"><p><b>Keep this form with you for as long as you use this application as a member who is testing it.</b></p>`;
+function download(f){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["<!doctype html><meta charset=utf-8>"+formHtml(f)],{type:"text/html"}));a.download=f.formNo+".html";document.body.appendChild(a);a.click();a.remove();}
+const CATS=["Spam","Abuse or harassment","Fake account","Scam or money request","Inappropriate content","Threat","Other"];
+let me=null,cat="",shots=[],target=null,timer,seq=0;
+const key=(k)=>"sp_report_"+k+"_"+me.uid;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))??d;}catch(e){return d;}};
+const write=(k,v)=>{try{localStorage.setItem(key(k),JSON.stringify(v));}catch(e){}};
+const say=(t)=>$("err").textContent=t||"";
+const net=()=>$("net").textContent=navigator.onLine?"":"You are offline. Your draft is saved; send it when you are online.";
+addEventListener("online",net);addEventListener("offline",net);net();
+function draft(){if(me)write("draft",{who:$("who").value,text:$("text").value,cat});$("count").textContent=$("text").value.trim().length+" / 900 (minimum 20)";}
+function chips(){$("cats").innerHTML="";CATS.forEach((c)=>{const b=document.createElement("button");b.type="button";b.textContent=c;if(c===cat)b.className="on";b.onclick=()=>{cat=c;chips();draft();};$("cats").appendChild(b);});}
+function history(){const h=read("sent",[]);$("mine").classList.toggle("hide",!h.length);$("mine").innerHTML="<b>Reports sent from this phone</b>"+h.map((r)=>`<p>${esc(r.email)}<br><small>${esc(r.cat)} - ${new Date(r.at).toLocaleString()}</small></p>`).join("");}
+/* type karte hi account check */
+async function lookup(){
+ const email=$("who").value.trim().toLowerCase(),n=++seq;target=null;$("found").textContent="";
+ if(!/^[^@ ]+@[^@ ]+\.[^@ ]+$/.test(email))return;
+ $("found").textContent="Checking...";
+ try{
+  const d=(await db.collection("users").where("email","==",email).limit(1).get()).docs[0];
+  if(n!==seq)return;
+  if(!d)return $("found").innerHTML='<span class="err">No account found with this email.</span>';
+  if(d.id===me.uid)return $("found").innerHTML='<span class="err">You cannot report yourself.</span>';
+  if(read("sent",[]).some((r)=>r.uid===d.id))return $("found").innerHTML='<span class="err">You already reported this account.</span>';
+  const u=d.data(),photo=pic(u.customPhotoURL||"")||(String(u.photoURL||"").startsWith("https://")?u.photoURL:"");
+  target={uid:d.id,email,name:u.displayName||u.name||email.split("@")[0]};
+  $("found").innerHTML=`<div class="who">${photo?`<img class="av" src="${esc(photo)}" alt="">`:""}<span><b>${esc(target.name)}</b><br><small>Account found</small></span></div>`;
+ }catch(e){if(n===seq)$("found").textContent="Could not check: "+(e.code||e.message);}
+}
+async function recent(){
+ try{
+  const snap=await db.collection("chats").where("participants","array-contains",me.uid).limit(30).get();
+  snap.forEach((d)=>{const c=d.data(),other=(c.participants||[]).find((x)=>x!==me.uid),m=(c.participantMeta||{})[other]||{};
+   if(m.email)$("recent").add(new Option(m.displayName||m.email,m.email));});
+ }catch(e){}
+}
+function drawShots(){
+ $("shots").innerHTML="";
+ shots.forEach((c,i)=>{const d=document.createElement("div");d.innerHTML=`<img src="${c.toDataURL("image/jpeg",0.6)}" alt=""><button type="button">x</button>`;d.querySelector("button").onclick=()=>{shots.splice(i,1);drawShots();};$("shots").appendChild(d);});
+}
+$("shot").onchange=async()=>{
+ const files=[...$("shot").files];$("shot").value="";say("");
+ for(const f of files){
+  if(shots.length>=3){say("Only 3 screenshots are allowed.");break;}
+  try{const b=await createImageBitmap(f),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);shots.push(c);}
+  catch(e){say("Could not read one of the pictures.");}
+ }
+ drawShots();
+};
+/* sab screenshots ek picture mein, size limit ke andar */
+function joined(){
+ if(!shots.length)return"";
+ for(let k=1;k>.2;k-=.15){
+  const c=document.createElement("canvas");c.width=shots.reduce((a,x)=>a+x.width*k+8,-8);c.height=Math.max(...shots.map((x)=>x.height*k));
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);let x=0;
+  shots.forEach((p)=>{g.drawImage(p,x,0,p.width*k,p.height*k);x+=p.width*k+8;});
+  const url=c.toDataURL("image/jpeg",0.65);if(url.length<390000)return url;
+ }
+ throw Error("Screenshots are too large. Remove one.");
+}
+const show=(review)=>{$("form").classList.toggle("hide",review);$("review").classList.toggle("hide",!review);scrollTo(0,0);};
+function reset(){$("who").value=$("text").value=$("found").textContent=$("recent").value="";cat="";shots=[];target=null;chips();drawShots();draft();say("");}
+$("go").onclick=()=>{
+ const text=$("text").value.trim();
+ const bad=!target?"Choose a valid account first.":!cat?"Choose the kind of problem.":text.length<20?"Please describe the problem (at least 20 characters).":"";
+ if(bad)return say(bad);
+ let shot;try{shot=joined();}catch(e){return say(e.message);}
+ say("");
+ $("review").innerHTML=`<h2>Check your report</h2><p><b>Account:</b> ${esc(target.name)} (${esc(target.email)})<br><b>Problem:</b> ${esc(cat)}</p><p style="white-space:pre-wrap">${esc(text)}</p>${shot?`<img src="${shot}" alt="">`:""}<label><input type="checkbox"> This report is true.</label><div class="err"></div><button>Submit report</button><button class="sec">Edit</button>`;
+ show(true);
+ const [send,edit]=$("review").querySelectorAll("button"),msg=$("review").querySelector(".err");
+ edit.onclick=()=>show(false);
+ send.onclick=async()=>{
+  if(!$("review").querySelector("input").checked)return msg.textContent="Tick the box to confirm.";
+  if(!navigator.onLine)return msg.textContent="You are offline. Try again when you are online.";
+  send.disabled=edit.disabled=true;send.textContent="Sending...";
+  const t=target,c=cat,id=t.uid+"_"+me.uid;
+  try{
+   const sent=db.collection("reports").doc(id).set({targetUid:t.uid,targetEmail:t.email,reporterUid:me.uid,category:c,text:"["+c+"] "+text,shot,createdAt:Date.now()});
+   await Promise.race([sent,new Promise((_,no)=>setTimeout(no,20000,Error("Internet is slow. Keep this page open and check again later.")))]);
+   write("sent",[{uid:t.uid,email:t.email,cat:c,at:Date.now()},...read("sent",[])].slice(0,20));
+   reset();history();
+   $("review").innerHTML=`<h2>Report submitted</h2><p>Thank you. The team can now see it.<br><small>Reference: ${esc(id.slice(0,6).toUpperCase())}</small></p><button>Report another account</button>`;
+   $("review").querySelector("button").onclick=()=>show(false);
+  }catch(e){
+   send.disabled=edit.disabled=false;send.textContent="Submit report";
+   msg.textContent=e.code==="permission-denied"?"Not accepted. You may have already reported this account, or your account is restricted.":e.message;
+  }
+ };
+};
+$("who").oninput=()=>{draft();clearTimeout(timer);target=null;timer=setTimeout(lookup,600);};
+$("recent").onchange=()=>{if($("recent").value){$("who").value=$("recent").value;draft();lookup();}};
+$("text").oninput=draft;
+$("clear").onclick=()=>{if(confirm("Clear the whole form?"))reset();};
+$("in").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch((e)=>alert(e.code));
+auth.onAuthStateChanged((u)=>{
+ me=u;$("in").classList.toggle("hide",!!u);$("form").classList.toggle("hide",!u);$("review").classList.add("hide");$("recent").length=1;
+ if(!u)return $("mine").classList.add("hide");
+ const d=read("draft",{}),q=new URLSearchParams(location.search).get("email");
+ $("who").value=q||d.who||"";$("text").value=d.text||"";cat=d.cat||"";
+ chips();history();draft();recent();if($("who").value)lookup();
+});
+</script></body></html>
